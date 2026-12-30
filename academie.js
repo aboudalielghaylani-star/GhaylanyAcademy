@@ -11,7 +11,7 @@ const by=k=>CL.find(c=>c.k===k), NB=CL.filter(c=>c.p);
 
 // Accueil
 $('#cls').innerHTML=CL.map(c=>`<a href="#c-${c.k}"><b>${c.n}</b><span>${c.s}</span></a>`).join('');
-const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="p/${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>`).join('');
+const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>`).join('');
 $('#cov').innerHTML=covers;$('#cov2').innerHTML=covers;
 
 // Triangle rectangle à angle variable
@@ -28,7 +28,7 @@ $$('[data-tri]').forEach((el,i)=>{
 });
 
 // Vidéos
-const card=v=>`<a href="#film-${v.id}"><span class="im" style="background-image:url('${v.p?'v/'+v.p:v.y?`https://i.ytimg.com/vi/${v.y}/mqdefault.jpg`:''}')"></span><span class="tx"><b>${v.ar}</b><span class="fr" style="display:block">${v.t}</span><i>${v.c.map(k=>`<bdi>${by(k).n}</bdi>`).join('، ')} · ${v.d}</i></span></a>`;
+const card=v=>`<a href="#film-${v.id}"><span class="im" style="background-image:url('${v.p?v.p:v.y?`https://i.ytimg.com/vi/${v.y}/mqdefault.jpg`:''}')"></span><span class="tx"><b>${v.ar}</b><span class="fr" style="display:block">${v.t}</span><i>${v.c.map(k=>`<bdi>${by(k).n}</bdi>`).join('، ')} · ${v.d}</i></span></a>`;
 let vc='';
 function videos(){
   const ks=CL.filter(c=>VIDEOS.some(v=>v.c.includes(c.k)));
@@ -39,19 +39,19 @@ $('#vf').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 $('#vh').innerHTML=VIDEOS.slice(0,3).map(card).join('');
 function film(id){
   const v=VIDEOS.find(x=>x.id===id);
-  $('#v-film').innerHTML=`<div class="top"><div class="w"><h1>${v.ar}</h1><p><bdi>${v.t}</bdi></p></div></div><div class="w sec"><div class="pl">${v.f?`<video controls playsinline preload="none" src="v/${v.f}"${v.p?` poster="v/${v.p}"`:''}></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.y}" title="${v.t}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`}<div class="acts" style="margin-top:22px;justify-content:center">${v.y?`<a class="btn" href="https://www.youtube.com/watch?v=${v.y}">شاهد على YouTube</a>`:''}<a class="btn b2" href="#videos">كل الفيديوهات</a></div></div></div>`;
+  $('#v-film').innerHTML=`<div class="top"><div class="w"><h1>${v.ar}</h1><p><bdi>${v.t}</bdi></p></div></div><div class="w sec"><div class="pl">${v.f?`<video controls playsinline preload="none" src="${v.f}"${v.p?` poster="${v.p}"`:''}></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.y}" title="${v.t}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`}<div class="acts" style="margin-top:22px;justify-content:center">${v.y?`<a class="btn" href="https://www.youtube.com/watch?v=${v.y}">شاهد على YouTube</a>`:''}<a class="btn b2" href="#videos">كل الفيديوهات</a></div></div></div>`;
 }
 
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${k}"><img src="p/${k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts"><a class="btn" href="#d-${k}">دفتر الرياضيات ${c.n}</a>${k==='7d'?'<a class="btn b2" href="#sujets">مواضيع الباك كاملة</a>':''}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<h2>دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${k}"><img src="${k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts"><a class="btn" href="#d-${k}">دفتر الرياضيات ${c.n}</a>${k==='7d'?'<a class="btn b2" href="#sujets">مواضيع الباك كاملة</a>':''}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<h2>دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier
 function cahier(k){
   const c=by(k);
-  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، ولطلب الدفتر كاملًا راسل الأستاذ.</p></div></div><div class="w sec"><div class="acts"><a class="btn" href="${WA('أريد دفتر الرياضيات '+c.n)}">اطلب الدفتر عبر واتساب</a><a class="btn b2" href="#c-${k}">فصول ${c.n}</a></div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="p/${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
+  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، ولطلب الدفتر كاملًا راسل الأستاذ.</p></div></div><div class="w sec"><div class="acts"><a class="btn" href="${WA('أريد دفتر الرياضيات '+c.n)}">اطلب الدفتر عبر واتساب</a><a class="btn b2" href="#c-${k}">فصول ${c.n}</a></div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
 }
 
 // Chapitre trigonométrie 3AS
