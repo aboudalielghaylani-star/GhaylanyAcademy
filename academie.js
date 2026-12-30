@@ -1,0 +1,102 @@
+{
+const {$,$$,tx}=GH, WA=t=>'https://wa.me/22227144303?text='+encodeURIComponent('السلام عليكم أستاذ، '+t);
+const CL=[
+{k:'1as',n:'1AS',s:'السنة الأولى إعدادية'},{k:'2as',n:'2AS',s:'السنة الثانية إعدادية'},
+{k:'3as',n:'3AS',s:'السنة الثالثة إعدادية',p:70,v:6,c:['Arithmétique','Nombres réels et opérations','Calcul littéral','Équations, inéquations et systèmes','Angles et cercles','Théorème de Pythagore','Repères et droites du plan','Projection dans le plan','Théorème de Thalès','Trigonométrie','Transformations dans le plan','Fonctions linéaires et affines','Dénombrement et probabilités','Pyramide et cône de révolution','Logique et raisonnement'],o:{9:'#trigo'}},
+{k:'4as',n:'4AS',s:'السنة الرابعة إعدادية',p:63,v:5,c:['Nombres réels et opérations','Ordre, intervalles et valeur absolue','Racines carrées','Calcul littéral','Équations et inéquations','Vecteurs du plan','Repère du plan','Équations de droites','Systèmes d\'équations et d\'inéquations','Projection dans le plan','Théorème de Thalès','Transformations dans le plan','Trigonométrie','Fonctions affines','Probabilités','Pyramide','Cône de révolution']},
+{k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
+{k:'6cd',n:'6C-6D',s:'السنة السادسة ثانوية',p:53,v:5,c:['Polynômes et fractions rationnelles','Équations, inéquations et systèmes','Matrices','Suites numériques','Fonctions, limites et continuité','Dérivation, primitives et étude de fonctions','Dénombrement','Probabilités et échantillonnage','Calcul vectoriel et barycentre','Produit scalaire','Angles orientés et fonctions trigonométriques','Transformations du plan']},
+{k:'7d',n:'7D',s:'قسم الباكلوريا',p:48,v:6,c:['Nombres complexes','Suites numériques','Généralités sur les fonctions','Calcul intégral','Fonction logarithme','Fonction exponentielle','Équations différentielles','Probabilités et échantillonnage'],o:{0:'#complexes'}}];
+const by=k=>CL.find(c=>c.k===k), NB=CL.filter(c=>c.p);
+
+// Accueil
+$('#cls').innerHTML=CL.map(c=>`<a href="#c-${c.k}"><b>${c.n}</b><span>${c.s}</span></a>`).join('');
+const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="p/${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>`).join('');
+$('#cov').innerHTML=covers;$('#cov2').innerHTML=covers;
+
+// Triangle rectangle à angle variable
+const f2=v=>v.toFixed(2).replace('.',',');
+$$('[data-tri]').forEach((el,i)=>{
+  el.innerHTML=`<svg viewBox="0 0 432 300" role="img" aria-label="مثلث قائم تتغيّر زاويته"></svg><div class="tr"><label for="tr${i}">حرّك الزاوية</label><input id="tr${i}" type="range" min="10" max="72" value="35"></div><div class="tv fr"></div>`;
+  const s=$('svg',el),inp=$('input',el);
+  const draw=()=>{
+    const a=+inp.value,t=a*Math.PI/180,H=Math.min(330/Math.cos(t),220/Math.sin(t),340),ad=H*Math.cos(t),op=H*Math.sin(t),x=46,y=258,X=x+ad,Y=y-op,r=46;
+    s.innerHTML=`<path d="M${x} ${y}H${X}V${Y}Z" fill="#17566a"/><path d="M${X-16} ${y}v-16h16" fill="none" stroke="#fff" stroke-width="2"/><path d="M${x} ${y}h${r}A${r} ${r} 0 0 0 ${x+r*Math.cos(t)} ${y-r*Math.sin(t)}Z" fill="#f28c28"/><g stroke-width="5" stroke-linecap="round"><path d="M${x} ${y}H${X}" stroke="#7fd4e6"/><path d="M${X} ${y}V${Y}" stroke="#ffd166"/><path d="M${x} ${y}L${X} ${Y}" stroke="#fff"/></g><g font-size="17" fill="#fff"><text x="${x+r+12*Math.cos(t/2)}" y="${y-8}" font-weight="700">${a}°</text><text x="${(x+X)/2}" y="${y+24}" text-anchor="middle" fill="#7fd4e6">adjacent</text><text x="${X+10}" y="${(y+Y)/2+6}" fill="#ffd166">opposé</text><text transform="translate(${(x+X)/2-12*Math.sin(t)} ${(y+Y)/2-12*Math.cos(t)}) rotate(${-a})" text-anchor="middle">hypoténuse</text></g>`;
+    $('.tv',el).innerHTML=[['cos',Math.cos(t)],['sin',Math.sin(t)],['tan',Math.tan(t)]].map(([n,v])=>`<div><span>${n} ${a}°</span><b>${f2(v)}</b></div>`).join('');
+  };
+  inp.addEventListener('input',draw);draw();
+});
+
+// Vidéos
+const card=v=>`<a href="#film-${v.id}"><span class="im" style="background-image:url('${v.p?'v/'+v.p:v.y?`https://i.ytimg.com/vi/${v.y}/mqdefault.jpg`:''}')"></span><span class="tx"><b>${v.ar}</b><span class="fr" style="display:block">${v.t}</span><i>${v.c.map(k=>`<bdi>${by(k).n}</bdi>`).join('، ')} · ${v.d}</i></span></a>`;
+let vc='';
+function videos(){
+  const ks=CL.filter(c=>VIDEOS.some(v=>v.c.includes(c.k)));
+  $('#vf').innerHTML=[{k:'',n:'الكل'},...ks].map(c=>`<button type="button" data-k="${c.k}" aria-pressed="${c.k===vc}">${c.n}</button>`).join('');
+  $('#vl').innerHTML=VIDEOS.filter(v=>!vc||v.c.includes(vc)).map(card).join('');
+}
+$('#vf').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){vc=b.dataset.k;videos()}});
+$('#vh').innerHTML=VIDEOS.slice(0,3).map(card).join('');
+function film(id){
+  const v=VIDEOS.find(x=>x.id===id);
+  $('#v-film').innerHTML=`<div class="top"><div class="w"><h1>${v.ar}</h1><p><bdi>${v.t}</bdi></p></div></div><div class="w sec"><div class="pl">${v.f?`<video controls playsinline preload="none" src="v/${v.f}"${v.p?` poster="v/${v.p}"`:''}></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.y}" title="${v.t}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`}<div class="acts" style="margin-top:22px;justify-content:center">${v.y?`<a class="btn" href="https://www.youtube.com/watch?v=${v.y}">شاهد على YouTube</a>`:''}<a class="btn b2" href="#videos">كل الفيديوهات</a></div></div></div>`;
+}
+
+// Page d'une classe
+function classe(k){
+  const c=by(k);
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${k}"><img src="p/${k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts"><a class="btn" href="#d-${k}">دفتر الرياضيات ${c.n}</a>${k==='7d'?'<a class="btn b2" href="#sujets">مواضيع الباك كاملة</a>':''}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<h2>دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+}
+
+// Lecture d'un cahier
+function cahier(k){
+  const c=by(k);
+  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، ولطلب الدفتر كاملًا راسل الأستاذ.</p></div></div><div class="w sec"><div class="acts"><a class="btn" href="${WA('أريد دفتر الرياضيات '+c.n)}">اطلب الدفتر عبر واتساب</a><a class="btn b2" href="#c-${k}">فصول ${c.n}</a></div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="p/${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
+}
+
+// Chapitre trigonométrie 3AS
+const Q=TRIGO.qcm,E=TRIGO.exos,KEY='ghaylani-trigo3as';let st={q:0,e:[]};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const prog=()=>{const p=Math.round(50*st.q/Q.length+50*st.e.length/E.length);$('#pg3').style.width=p+'%';$('#pgt3').textContent=`أنجزت ${p}% من الفصل: أفضل نتيجة ${st.q} من ${Q.length}، و${st.e.length} من ${E.length} تمارين`};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{} prog()};
+const go=id=>$('#g-'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('#toc3').innerHTML=TRIGO.cours.map(s=>`<button type="button" data-s="${s.id}">${s.fr}</button>`).join('');
+$('#les3').innerHTML=TRIGO.cours.map(s=>`<section class="les" id="g-${s.id}"><h2>${s.fr}</h2><p class="idee"><b>الفكرة ببساطة:</b> ${s.ar}</p>${s.tri?'<div class="plan" id="tri2"></div>':''}${s.b.map(b=>b.k?`<div class="c ex"><h3>Application</h3><div>${tx(b.t)}</div><details><summary>Voir la solution</summary><div>${tx(b.h)}</div></details></div>`:`<div class="c"><h3>${b.t}</h3><div>${tx(b.h)}</div></div>`).join('')}</section>`).join('');
+$('#tri2').replaceWith($('#tri1'));
+$('#toc3').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)});
+const qz=$('#g3-qcm');let qi=0,res=[];
+const dots=()=>`<div class="dots" aria-hidden="true">${Q.map((_,i)=>`<i class="${res[i]===undefined?'':res[i]?'g':'m'}"></i>`).join('')}</div>`;
+function quiz(){
+  if(qi>=Q.length){
+    const n=res.filter(Boolean).length,rev=[...new Set(Q.filter((_,i)=>!res[i]).map(q=>q.s))];if(n>st.q){st.q=n;save()}
+    qz.innerHTML=dots()+`<h2>نتيجتك</h2><p class="sc">${2*n}/20</p><p>${n===Q.length?'ممتاز، كل الأجوبة صحيحة.':n>=7?'جيد. راجع ما أخطأت فيه، ثم انتقل إلى التمارين.':'راجع الدرس أولًا، ثم أعد المحاولة.'}</p>${rev.length?`<p style="margin-top:14px">للمراجعة:</p><div class="acts" style="margin-top:8px">${rev.map(s=>`<button class="btn b2" type="button" data-r="${s}">${TRIGO.cours.find(c=>c.id===s).fr}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:24px"><a class="btn" href="#trigo-exos">التمارين</a><button class="btn b2" type="button" data-again>أعد الاختبار</button></div>`;return}
+  const q=Q[qi];
+  qz.innerHTML=dots()+`<p class="n">السؤال ${qi+1} من ${Q.length}</p><div class="q fr">${tx(q.q)}</div><div class="a">${q.a.map((a,i)=>`<button type="button" data-a="${i}">${tx(a)}</button>`).join('')}</div><div aria-live="polite" class="fbk"></div>`;
+}
+qz.addEventListener('click',e=>{
+  const a=e.target.closest('[data-a]'),r=e.target.closest('[data-r]');
+  if(a){const q=Q[qi],v=+a.dataset.a,ok=v===q.r;res[qi]=ok;$$('[data-a]',qz).forEach((b,i)=>{b.disabled=true;if(i===q.r)b.classList.add('ok');else if(i===v)b.classList.add('ko')});
+    $('.dots',qz).outerHTML=dots();$('.fbk',qz).innerHTML=`<div class="fb"><b class="${ok?'g':'m'}">${ok?'صحيح':'غير صحيح'}</b><div class="fr">${tx(q.e)}</div><button class="btn" type="button" data-n>${qi+1<Q.length?'السؤال التالي':'أظهر النتيجة'}</button></div>`;$('[data-n]',qz).focus({preventScroll:true});$('.fb',qz).scrollIntoView({block:'nearest'})}
+  else if(e.target.closest('[data-n]')){qi++;quiz()}
+  else if(e.target.closest('[data-again]')){qi=0;res=[];quiz()}
+  else if(r){location.hash='trigo';show();go(r.dataset.r)}
+});
+const exos=()=>{$('#exl').innerHTML=E.map((x,i)=>`<article class="Q sj"><h3>Exercice ${i+1} : ${x.n}</h3><div>${tx(x.t)}</div><div class="h"><details class="hi"><summary>تلميح</summary><div class="in" dir="rtl" style="text-align:right">${tx(x.i)}</div></details><details><summary>الحل</summary><div class="in">${tx(x.h)}</div></details></div><div class="done"><button class="btn b2" type="button" data-e="${i}" aria-pressed="${st.e.includes(i)}">${st.e.includes(i)?'أنجزته ✓':'أنجزت هذا التمرين'}</button></div></article>`).join('')};
+$('#exl').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;const i=+b.dataset.e,on=!st.e.includes(i);st.e=on?[...st.e,i]:st.e.filter(x=>x!==i);save();b.textContent=on?'أنجزته ✓':'أنجزت هذا التمرين';b.setAttribute('aria-pressed',on)});
+
+// Navigation
+let cur=null;
+function show(){
+  const h=location.hash.slice(1)||'accueil',[a,b]=h.split('-');
+  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&by(b)?.p?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='complexes'||a==='sujets'?a:'accueil';
+  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','complexes','sujets'])$('#v-'+k).hidden=k!==v;
+  if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='classe')classe(b);if(v==='lire')cahier(b);
+  if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
+  const tab={classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos'}[v]||v;
+  $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
+  if(h==='classes')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets')scrollTo(0,0);cur=h;
+}
+addEventListener('hashchange',show);quiz();exos();prog();show();
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({qi3:qi,res3:res,...GH.snap()}));
+hot?.ready?.(d=>{if(d?.res3){qi=d.qi3;res=d.res3;quiz()}GH.back(d)});
+}
