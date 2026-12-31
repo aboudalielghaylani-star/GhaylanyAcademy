@@ -32,16 +32,24 @@ const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلا
 $('#cov').innerHTML=covers;
 
 // Fichiers ajoutés par le professeur : « 7D - Titre.pdf », « BAC - Titre.pdf »
-const TY=[['s','Séries','سلاسل'],['d','Devoirs','فروض'],['c','Compositions','امتحانات']];
-const genre=t=>/compo|examen|امتحان|اختبار/i.test(t)?'c':/devoir|interro|فرض|فروض/i.test(t)?'d':'s';
+const TY=[['s','Séries','سلاسل'],['d','Devoirs','فروض'],['c','Compositions','امتحانات'],['l','Livres','كتب']];
+const genre=t=>/^(livre|manuel|cahier|كتاب|دفتر)/i.test(t)?'l':/compo|examen|امتحان|اختبار/i.test(t)?'c':/devoir|interro|فرض|فروض/i.test(t)?'d':'s';
+// Accents abîmés par certains outils d'extraction
+const DOS8={"├⌐":"é","├®":"é","├¿":"è","├¬":"ê","├½":"ë","├á":"à","├ó":"â","├º":"ç","├«":"î","├»":"ï","├┤":"ô","├╢":"ö","├Â":"ö","├╣":"ù","├╗":"û","├╝":"ü","├ë":"É","├ê":"È","├è":"Ê","├Ç":"À","├ç":"Ç","├ö":"Ô"};
 const AUTO=[], par=k=>[...PDFS.filter(x=>x.k.split(' ').includes(k)),...AUTO.filter(x=>x.k.split(' ').includes(k))].map(x=>({y:'s',...x}));
 const esc=s=>s.replace(/[&<>"']/g,m=>`&#${m.charCodeAt(0)};`);
 const CLE={'5C5D':'5c 5d','5CD':'5c 5d','6C6D':'6c 6d','6CD':'6c 6d'};
 const RN=/^([1-4]AS|5C-?5D|5C-?D|5C|5D|6C-?6D|6C-?D|6C|6D|7D|BEPC|BAC)(?![A-Z0-9])[\s._–-]*(.+?)(?:\s*\(\d+\))?\.(pdf|mp4)$/i;
+// liens.txt : « 7D | Titre | https://… », une ligne par livre ou lien
+const cle=s=>{const K=s.toUpperCase().replace(/[-\s]/g,'');return CLE[K]||K.toLowerCase()};
+fetch('liens.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
+  let n=0;for(const x of t.split('\n')){const [a,b,u]=x.split('|').map(s=>s.trim());if(x.startsWith('#')||!/^https?:\/\//.test(u||''))continue;const k=cle(a);if(!by(k.split(' ')[0]))continue;AUTO.push({k,t:esc(b),u:esc(u),y:genre(b)==='s'?'l':genre(b),web:1});n++}
+  if(n){tous();show()}
+}).catch(()=>{});
 fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   const vus=new Set();
   for(const f of l){
-    const nom=f.split('/').pop().normalize('NFC'),m=nom.match(RN);
+    const nom=f.split('/').pop().normalize('NFC').replace(/├./g,m=>DOS8[m]||m),m=nom.match(RN);
     if(!m||/^(bac-d|bepc)-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom))continue;
     const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
     if(vus.has(id))continue;vus.add(id);
@@ -54,7 +62,7 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
 
 // Téléchargements gratuits
 const cah=(c,cl,t)=>`<a class="${cl}" href="${DOS}cahier-${c.k}.pdf" download="Cahier de maths ${c.n}.pdf">${t}</a>`;
-const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div><a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a></li>`).join('')}</ul>`;
+const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
 $('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
 const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.</p>${liste([...PDFS,...AUTO.filter(x=>x.y==='s'&&by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
 

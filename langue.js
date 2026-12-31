@@ -1,7 +1,7 @@
 // Version française : texte arabe exact, puis sa traduction
 {
 const T={
-'سلاسل':'exercices','فروض':'contrôles','امتحانات':'examens','ملفات القسم':'Fichiers de la classe','لا توجد ملفات هنا بعد.':'Pas encore de fichier ici.','ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.':'PDF gratuits. Les devoirs et compositions sont dans la page de chaque classe.',
+'كتب':'à lire','افتح الرابط':'Ouvrir le lien','سلاسل':'exercices','فروض':'contrôles','امتحانات':'examens','ملفات القسم':'Fichiers de la classe','لا توجد ملفات هنا بعد.':'Pas encore de fichier ici.','ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.':'PDF gratuits. Les devoirs et compositions sont dans la page de chaque classe.',
 'الخامسة ثانوية، رياضيات':'5e année, mathématiques','الخامسة ثانوية، علوم':'5e année, sciences','السادسة ثانوية، رياضيات':'6e année, mathématiques','السادسة ثانوية، علوم':'6e année, sciences',
 'فروض وامتحانات 5C-5D':'Devoirs et compositions 5C-5D','ملفات أخرى':'Autres fichiers',
 'نزّل الدفتر كاملًا مجانًا، أو اضغط على الغلاف لقراءة فصله الأول.':'Télécharge le cahier complet gratuitement, ou touche la couverture pour lire le premier chapitre.','مجانية للتنزيل PDF.':'Gratuits, à télécharger en PDF.','التمارين والحلول':'Exercices et solutions','ملفات PDF مجانية للتنزيل.':'PDF gratuits à télécharger.','تنزيل الدفتر PDF':'Télécharger le cahier','اقرأ منه':'Lire un extrait',
