@@ -1,0 +1,4 @@
+---
+layout: null
+---
+[{% for f in site.static_files %}{% assign e = f.extname | downcase %}{% if e == ".pdf" or e == ".mp4" %}{{ f.path | jsonify }},{% endif %}{% endfor %}""]
