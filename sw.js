@@ -1,6 +1,6 @@
 // Hors ligne : réseau d'abord, copie gardée ensuite
 const C='ghaylani-2', K='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/', G='https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap';
-const SITE=['./','index.html','app.js','academie.js','langue.js','videos.js','trigo-3as.js','complexes-cours.js','complexes-bac.js','complexes-type.js','sujets-bac-d.js','liste.json','manifest.webmanifest','icon-192.png'];
+const SITE=['./','index.html','app.js','academie.js','langue.js','videos.js','trigo-3as.js','complexes-cours.js','complexes-bac.js','complexes-type.js','sujets-bac-d.js','suites-7d.js','chapitre.js','liste.json','manifest.webmanifest','icon-192.png'];
 const EXT=[K+'katex.min.css',K+'katex.min.js',...['Main-Regular','Main-Bold','Main-Italic','Math-Italic','AMS-Regular','Size1-Regular','Size2-Regular','Size3-Regular','Size4-Regular'].map(f=>`${K}fonts/KaTeX_${f}.woff2`)];
 const cors=u=>fetch(u,{mode:'cors',credentials:'omit'});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{

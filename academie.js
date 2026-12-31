@@ -3,6 +3,7 @@
 const DOS='', VID='';
 const PDFS=[
 {k:'3as 4as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37,f:'revision-3as-4as.pdf'},
+{k:'3as',t:'المواضيع المقترحة 3AS، نوع ابريفه',p:7,f:'sujets-3as.pdf',y:'c'},
 {k:'3as',t:'حلول المواضيع المقترحة 3AS',p:7,f:'corriges-sujets-3as.pdf',y:'c'},
 {k:'5c 5d',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
 {k:'5c 5d',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
@@ -15,6 +16,7 @@ const NB=[
 {k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
 {k:'6cd',n:'6C-6D',s:'السنة السادسة ثانوية',p:53,v:5,c:['Polynômes et fractions rationnelles','Équations, inéquations et systèmes','Matrices','Suites numériques','Fonctions, limites et continuité','Dérivation, primitives et étude de fonctions','Dénombrement','Probabilités et échantillonnage','Calcul vectoriel et barycentre','Produit scalaire','Angles orientés et fonctions trigonométriques','Transformations du plan']},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',p:48,v:6,c:['Nombres complexes','Suites numériques','Généralités sur les fonctions','Calcul intégral','Fonction logarithme','Fonction exponentielle','Équations différentielles','Probabilités et échantillonnage'],o:{0:'#complexes'}}];
+for(const c of CHAPS)(NB.find(x=>x.k===c.cahier).o??={})[c.rang]='#'+c.id;
 const ca=k=>NB.find(c=>c.k===k);
 // Classes : d = cahier
 const CL=[
@@ -161,11 +163,12 @@ if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&'serviceWorker'in na
 let cur=null;
 function show(){
   const h=location.hash.slice(1)||'accueil',[a,b]=h.split('-');
-  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='complexes'||a==='sujets'?a:'accueil';
-  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','complexes','sujets'])$('#v-'+k).hidden=k!==v;
+  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='complexes'||a==='sujets'||CHAPS.some(c=>c.id===a)?a:'accueil';
+  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','complexes','sujets',...CHAPS.map(c=>c.id)])$('#v-'+k).hidden=k!==v;
   if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='concours')concours(b==='bac'?'bac':'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
+  const ch=CHAPS.find(c=>c.id===v);ch?.montre(b);
   if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
-  const tab={classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||v;
+  const tab={classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||(ch?'classes':v);
   $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
   if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;
 }
