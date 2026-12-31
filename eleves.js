@@ -12,7 +12,8 @@ const sb=supabase.createClient(SB_URL,SB_CLE);
 const lire=async q=>{const{data,error}=await q;if(error)throw error;return data};
 const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
 
-$('#sortir').onclick=async()=>{await sb.auth.signOut({scope:'local'});entree()};
+const marque=v=>{try{v?localStorage.setItem('ghaylani-prof','1'):localStorage.removeItem('ghaylani-prof')}catch{}};
+$('#sortir').onclick=async()=>{marque(false);await sb.auth.signOut({scope:'local'});entree()};
 
 function entree(m=''){
   $('#sortir').hidden=true;tete('فضاء الطلاب','سجل أو ادخل إلى حسابك');
@@ -76,17 +77,19 @@ async function eleve(m){
 }
 
 // ---------- Professeur ----------
+const CC=['BEPC','BAC','LMN','EXC'],GE={o:'Cours, دروس',s:'Séries, سلاسل',d:'Devoirs, فروض',c:'Compositions, امتحانات',l:'Livres, كتب'};
 let classe='2AS',onglet='eleves';
+{const m=location.hash.match(/^#pub-(\w+)$/),s=m?.[1].toUpperCase();if(CL.includes(s)||CC.includes(s)){classe=s;onglet='pub'}}
 async function prof(){
-  tete('لوحة الأستاذ','الطلاب والنتائج والحلول');
-  app.innerHTML=`<div class="np"><label for="cl">القسم</label><select id="cl" dir="ltr">${opt(CL,classe)}</select><div class="on">${[['eleves','الطلاب'],['notes','النتائج'],['sol','الحلول']].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===onglet}">${t}</button>`).join('')}</div></div><div id="pan"></div>`;
-  $('#cl').onchange=v=>{classe=v.target.value;pan()};
-  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{onglet=b.dataset.o;app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));pan()});
+  marque(true);tete('لوحة الأستاذ','الطلاب والنتائج والحلول والدروس');const choix=()=>{if(onglet!=='pub'&&CC.includes(classe))classe='2AS';$('#cl').innerHTML=opt(onglet==='pub'?[...CL,...CC]:CL,classe)};
+  app.innerHTML=`<div class="np"><label for="cl">القسم</label><select id="cl" dir="ltr"></select><div class="on">${[['eleves','الطلاب'],['notes','النتائج'],['sol','الحلول'],['pub','الدروس']].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===onglet}">${t}</button>`).join('')}</div></div><div id="pan"></div>`;
+  choix();$('#cl').onchange=v=>{classe=v.target.value;pan()};
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{onglet=b.dataset.o;app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));choix();pan()});
   await pan();
 }
 async function pan(){
   const p=$('#pan'),cle=classe+onglet;p.innerHTML='<p class="aide">جارٍ التحميل…</p>';
-  try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol})[onglet](n);if(cle===classe+onglet)p.replaceChildren(n)}
+  try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol,pub:pPub})[onglet](n);if(cle===classe+onglet)p.replaceChildren(n)}
   catch(x){console.error(x);p.innerHTML=`<p class="msg ko">${RESEAU}</p>`}
 }
 const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login,etat').eq('classe',classe).neq('etat','attente').order('login'));
@@ -140,6 +143,24 @@ async function saisie(d,el){
       no.clear();mettre.forEach(x=>no.set(x.eleve_id,x));dire(m,d.publie?'حفظت النقاط، وهي ظاهرة للطلاب.':'حفظت النقاط. لن يراها الطلاب حتى تضغط «نشر».','ok')}
     catch(x){console.error(x);dire(m,'لم تحفظ النقاط. '+RESEAU,'ko')}
     v.target.disabled=false};
+}
+const slug=s=>s.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'fichier';
+async function pPub(n){
+  const cl=classe,l=await lire(sb.from('fichiers').select('id,genre,titre,chemin').eq('section',cl).order('id',{ascending:false}));
+  n.innerHTML=`<section><h2>إضافة ملف عام إلى ${cl}</h2><p class="aide" style="margin-bottom:16px">يظهر في الموقع لكل الزوار دون تسجيل.</p><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf"><div class="g2"><div><label for="ti">العنوان الذي يظهر</label><input id="ti" dir="auto" maxlength="120"></div><div><label for="ge">النوع</label><select id="ge">${Object.entries(GE).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div></div><button class="btn" id="ev">انشر الملف</button><p class="msg" role="status"></p></section><section><h2>ملفات ${cl} المضافة من هنا (${l.length})</h2><ul class="li">${l.map(f=>`<li data-id="${f.id}"><span class="n"><bdi>${e(f.titre)}</bdi><small>${GE[f.genre]}</small></span><a class="pb" target="_blank" rel="noopener" href="${e(sb.storage.from('cours').getPublicUrl(f.chemin).data.publicUrl)}">افتح</a><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لم تضف ملفات من هنا بعد. الملفات المرفوعة في GitHub تبقى في الموقع ولا تظهر في هذه القائمة.</li>'}</ul></section>`;
+  const m=$('.msg',n),fi=$('#fi',n),ti=$('#ti',n);
+  fi.onchange=()=>{const f=fi.files[0];if(f&&!ti.value)ti.value=f.name.replace(/\.pdf$/i,'').replace(/_/g,' ').slice(0,120)};
+  $('#ev',n).onclick=async v=>{const f=fi.files[0],titre=ti.value.trim();
+    if(!f)return dire(m,'اختر ملفا أولا.','ko');if(!/\.pdf$/i.test(f.name))return dire(m,'الملف يجب أن يكون PDF.','ko');if(f.size>50*1048576)return dire(m,'الملف أكبر من 50 ميغا.','ko');if(titre.length<2)return dire(m,'اكتب عنوان الملف.','ko');
+    if(/blanc|بلان|تجريبي/i.test(titre+f.name)&&!confirm('يبدو أن هذا باك أو امتحان تجريبي. سيراه كل الناس فورا. هل طرح على الطلاب فعلا؟'))return;
+    v.target.disabled=true;dire(m,'جارٍ رفع الملف…');const chemin=`${cl.toLowerCase()}/${Date.now()}-${slug(f.name)}.pdf`;
+    try{await lire(sb.storage.from('cours').upload(chemin,f,{contentType:'application/pdf'}));
+      try{await lire(sb.from('fichiers').insert({section:cl,genre:$('#ge',n).value,titre,chemin}))}catch(x){await sb.storage.from('cours').remove([chemin]);throw x}
+      if(classe===cl&&onglet==='pub'){await pan();dire($('.msg'),'نشر الملف، وهو ظاهر الآن في الموقع.','ok')}
+    }catch(x){console.error(x);v.target.disabled=false;dire(m,'لم ينشر الملف. '+RESEAU,'ko')}};
+  n.querySelectorAll('[data-a=x]').forEach(b=>b.onclick=async()=>{const f=l.find(y=>y.id==b.closest('li').dataset.id);
+    if(!confirm(`حذف «${f.titre}» من الموقع نهائيا؟`))return;b.disabled=true;
+    try{await lire(sb.storage.from('cours').remove([f.chemin]));await lire(sb.from('fichiers').delete().eq('id',f.id));pan()}catch(x){console.error(x);b.disabled=false;alert(RESEAU)}});
 }
 async function pSol(n){
   const l=await pdfs(classe),cl=classe;

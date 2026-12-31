@@ -37,8 +37,8 @@ const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلا
 $('#cov').innerHTML=covers;
 
 // Fichiers ajoutés par le professeur : « 7D - Titre.pdf », « BAC - Titre.pdf »
-const TY=[['s','Séries','سلاسل'],['d','Devoirs','فروض'],['c','Compositions','امتحانات'],['l','Livres','كتب']];
-const genre=t=>/^(livre|manuel|cahier|كتاب|دفتر)/i.test(t)?'l':/compo|examen|امتحان|اختبار/i.test(t)?'c':/devoir|interro|فرض|فروض/i.test(t)?'d':'s';
+const TY=[['o','Cours','دروس'],['s','Séries','سلاسل'],['d','Devoirs','فروض'],['c','Compositions','امتحانات'],['l','Livres','كتب']];
+const genre=t=>/^(livre|manuel|cahier|كتاب|دفتر)/i.test(t)?'l':/compo|examen|امتحان|اختبار/i.test(t)?'c':/devoir|interro|فرض|فروض/i.test(t)?'d':/^(cours|leçon|lecon|chapitre|درس|دروس)/i.test(t)?'o':'s';
 // Accents abîmés par certains outils d'extraction
 const DOS8={"├⌐":"é","├®":"é","├¿":"è","├¬":"ê","├½":"ë","├á":"à","├ó":"â","├º":"ç","├«":"î","├»":"ï","├┤":"ô","├╢":"ö","├Â":"ö","├╣":"ù","├╗":"û","├╝":"ü","├ë":"É","├ê":"È","├è":"Ê","├Ç":"À","├ç":"Ç","├ö":"Ô"};
 const AUTO=[], par=k=>[...PDFS.filter(x=>x.k.split(' ').includes(k)),...AUTO.filter(x=>x.k.split(' ').includes(k))].map(x=>({y:'s',...x}));
@@ -70,10 +70,19 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   if(l.length){tous();accueilV();show()}
 }).catch(()=>{});
 
+// Fichiers publics ajoutés depuis l'espace professeur
+const PUB=typeof SB_URL==='string'&&SB_URL?SB_URL+'/storage/v1/object/public/cours/':'';
+if(PUB)fetch(SB_URL+'/rest/v1/fichiers?select=section,genre,titre,chemin&order=cree.desc',{headers:{apikey:SB_CLE}}).then(r=>r.ok?r.json():[]).then(l=>{
+  for(const f of l){const u=PUB+f.chemin.split('/').map(encodeURIComponent).join('/');AUTO.unshift({k:f.section.toLowerCase(),t:esc(f.titre),u,dl:u+'?download='+encodeURIComponent(f.titre+'.pdf'),y:f.genre})}
+  if(l.length){tous();show()}
+}).catch(()=>{});
+let PROF=false;try{PROF=localStorage.getItem('ghaylani-prof')==='1'}catch{}
+const ajout=k=>PROF?`<p style="margin-top:18px"><a class="btn b2" href="eleves.html#pub-${k}">أضف ملفا هنا</a></p>`:'';
+
 // Téléchargements gratuits
 const lis=u=>'#pdf-'+u, lire=(u,cl='l')=>`<a class="${cl}" href="${lis(u)}">اقرأ</a>`;
 const cah=(c,cl,t)=>`<a class="${cl}" href="${DOS}cahier-${c.k}.pdf" download="Cahier de maths ${c.n}.pdf">${t}</a>`;
-const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p===2?'':x.p} ${x.p===2?'صفحتان':x.p>2&&x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`${lire(x.u||DOS+x.f)}<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
+const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p===2?'':x.p} ${x.p===2?'صفحتان':x.p>2&&x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`${lire(x.u||DOS+x.f)}<a class="btn" href="${x.dl||x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
 $('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a><a class="btn b2" href="${lis(DOS+'cahier-'+c.k+'.pdf')}">اقرأ</a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
 const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.</p>${liste([...PDFS.filter(x=>x.y!=='c'),...AUTO.filter(x=>x.y==='s'&&by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
 
@@ -110,9 +119,9 @@ const AN=Array.from({length:10},(_,i)=>2026-i);
 const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const L=par(k).sort((a,b)=>b.t.localeCompare(a.t,'fr',{numeric:true}));
   if(k==='lmn'||k==='exc'){const S=[[k==='lmn'?'مسابقة الدخول إلى الخامسة':'المسابقات',L.filter(x=>x.y!=='c'&&x.y!=='d')],['فروض وامتحانات',L.filter(x=>x.y==='c'||x.y==='d')]].filter(s=>s[1].length);
-    $('#conc').innerHTML=`<h2>${CONC[k]}</h2>`+(S.length?S.map(s=>`<h3 style="margin-top:26px">${s[0]}</h3>${liste(s[1])}`).join(''):'<p>ستُضاف المواضيع هنا قريبًا.</p>');return}
+    $('#conc').innerHTML=`<h2>${CONC[k]}</h2>`+(S.length?S.map(s=>`<h3 style="margin-top:26px">${s[0]}</h3>${liste(s[1])}`).join(''):'<p>ستُضاف المواضيع هنا قريبًا.</p>')+ajout(k);return}
   const bac=()=>[...new Set([...BD].map(x=>x.slice(0,4)))].sort().reverse().map(y=>`<li><b>${y}</b><div>${['','-c'].filter(s=>BD.has(y+s)).map(s=>{const f=`${DOS}bac-d-${y+s}.pdf`;return `<p><span>${s?'التكميلية':'العادية'}</span>${!s&&y>2016?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(f)}<a class="btn" href="${f}" download="Bac D ${y}${s?' complementaire':''} Maths.pdf">تنزيل PDF</a></p>`}).join('')}</div></li>`).join('');
-  $('#conc').innerHTML=`<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}`};
+  $('#conc').innerHTML=`<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}${ajout(k)}`};
 
 // Trois rayons d'une classe
 let ray={};
@@ -123,7 +132,7 @@ $('#v-classe').addEventListener('click',e=>{const b=e.target.closest('[data-ry]'
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${ajout(k)}${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier
@@ -190,7 +199,7 @@ function show(){
   if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='concours')concours(CONC[b]?b:'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
   const ch=CHAPS.find(c=>c.id===v);ch?.montre(b);
   if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
-  const tab={pdf:/cahier/.test(h)?'cahiers':/bepc|bac-d|LMN|EXC|متياز|%D9%85%D8%AA%D9%8A%D8%A7%D8%B2/i.test(h)?'concours':'classes',classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||(ch?'classes':v);
+  const tab={pdf:/cahier/.test(h)?'cahiers':/bepc|bac-d|cours\/bac|LMN|EXC|متياز|%D9%85%D8%AA%D9%8A%D8%A7%D8%B2/i.test(h)?'concours':'classes',classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||(ch?'classes':v);
   $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
   if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;if(a!=='pdf')venu=h;
 }

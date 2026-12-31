@@ -3,7 +3,7 @@ window.LECTEUR=(()=>{
 const LIB='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/legacy/build/';
 let lib=null,doc=null,obs=null,ici='',zoom=1;
 const charge=()=>lib??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=LIB+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';ok(pdfjsLib)};s.onerror=()=>{lib=null;s.remove();ko()};document.head.append(s)});
-const sur=u=>{try{const base=new URL('./',location.href),x=new URL(u,base);return x.origin===base.origin&&x.pathname.startsWith(base.pathname)&&/\.pdf$/i.test(x.pathname)?x.href:null}catch{return null}};
+const sur=u=>{try{if(typeof SB_URL==='string'&&SB_URL&&u.startsWith(SB_URL+'/storage/v1/object/public/cours/')&&/\.pdf$/i.test(u))return new URL(u).href;const base=new URL('./',location.href),x=new URL(u,base);return x.origin===base.origin&&x.pathname.startsWith(base.pathname)&&/\.pdf$/i.test(x.pathname)?x.href:null}catch{return null}};
 function ferme(){obs?.disconnect();obs=null;doc?.destroy();doc=null;ici=''}
 async function dessine(b){
   if(b.dataset.on)return;b.dataset.on=1;
@@ -15,10 +15,10 @@ async function dessine(b){
 }
 const vide=b=>{delete b.dataset.on;b.replaceChildren()};
 function ouvre(el,u,titre,retour){
-  const url=sur(u);if(url&&url===ici)return;ferme();zoom=1;
+  const url=sur(u);if(url&&url===ici){el.querySelector('h1').textContent=titre;return}ferme();zoom=1;
   el.innerHTML=`<div class="top"><div class="w"><h1></h1><div class="acts" style="margin-top:14px"><a class="btn" download>تنزيل PDF</a><button class="btn b2" type="button" data-zm aria-pressed="false">كبّر الصفحة</button><a class="btn b2" data-rt>رجوع</a></div></div></div><div class="w sec"><p class="et" role="status">جاري فتح الملف…</p><div class="lec" dir="ltr"></div></div>`;
   const q=s=>el.querySelector(s),et=q('.et'),box=q('.lec');
-  q('h1').textContent=titre;q('[download]').href=url||'#cahiers';q('[data-rt]').href=retour;
+  q('h1').textContent=titre;q('[download]').href=url?(url.startsWith(location.origin)?url:url+'?download='+encodeURIComponent(titre+'.pdf')):'#cahiers';q('[data-rt]').href=retour;
   const rate=()=>{et.textContent='تعذر فتح الملف هنا. تأكد من الإنترنت، أو نزّله بالزر في الأعلى.'};
   if(!url){rate();return}
   ici=url;
