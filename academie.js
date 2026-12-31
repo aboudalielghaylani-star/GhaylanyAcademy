@@ -3,8 +3,7 @@
 const DOS='', VID='';
 const PDFS=[
 {k:'3as 4as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37,f:'revision-3as-4as.pdf'},
-{k:'3as',t:'المواضيع المقترحة 3AS، نوع ابريفه',p:7,f:'sujets-3as.pdf',y:'c'},
-{k:'3as',t:'حلول المواضيع المقترحة 3AS',p:7,f:'corriges-sujets-3as.pdf',y:'c'},
+...Array.from({length:7},(_,i)=>[{k:'3as',t:`الامتحان المقترح ${i+1}، 3AS`,p:1,f:`sujet-3as-${i+1}.pdf`,y:'c'},{k:'3as',t:`حل الامتحان المقترح ${i+1}، 3AS`,p:1,f:`corrige-3as-${i+1}.pdf`,y:'c'}]).flat(),
 {k:'5c 5d',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
 {k:'5c 5d',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
 ];
@@ -63,10 +62,11 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
 }).catch(()=>{});
 
 // Téléchargements gratuits
+const lis=u=>'#pdf-'+u, lire=(u,cl='l')=>`<a class="${cl}" href="${lis(u)}">اقرأ</a>`;
 const cah=(c,cl,t)=>`<a class="${cl}" href="${DOS}cahier-${c.k}.pdf" download="Cahier de maths ${c.n}.pdf">${t}</a>`;
-const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
-$('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
-const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.</p>${liste([...PDFS,...AUTO.filter(x=>x.y==='s'&&by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
+const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p>2&&x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`${lire(x.u||DOS+x.f)}<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
+$('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a><a class="btn b2" href="${lis(DOS+'cahier-'+c.k+'.pdf')}">اقرأ</a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
+const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.</p>${liste([...PDFS.filter(x=>x.y!=='c'),...AUTO.filter(x=>x.y==='s'&&by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
 
 // Triangle rectangle à angle variable
 const f2=v=>v.toFixed(2).replace('.',',');
@@ -99,7 +99,7 @@ function film(id){
 // Concours : sujets en PDF
 const AN=Array.from({length:10},(_,i)=>2026-i);
 const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#conc').innerHTML=`<h2>${k==='bac'?'مواضيع الباكلوريا D':'مواضيع ابريفه'}</h2><p>${k==='bac'?'الدورة العادية. اختر السنة.':'اختر السنة.'}</p><ul class="pd">${AN.map(y=>`<li><b>${y}</b>${k==='bac'?`<a class="l" href="#sujets-${y}">اقرأ</a>`:''}<a class="btn" href="${DOS}${k==='bac'?'bac-d':'bepc'}-${y}.pdf" download="${k==='bac'?'Bac D':'BEPC'} ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}`};
+  $('#conc').innerHTML=`<h2>${k==='bac'?'مواضيع الباكلوريا D':'مواضيع ابريفه'}</h2><p>${k==='bac'?'الدورة العادية. اختر السنة.':'اختر السنة.'}</p><ul class="pd">${AN.map(y=>`<li><b>${y}</b>${k==='bac'?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}${k==='bac'?'bac-d':'bepc'}-${y}.pdf" download="${k==='bac'?'Bac D':'BEPC'} ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}`};
 
 // Trois rayons d'une classe
 let ray={};
@@ -110,13 +110,13 @@ $('#v-classe').addEventListener('click',e=>{const b=e.target.closest('[data-ry]'
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="#d-${c.d}">اقرأ منه</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier
 function cahier(k){
   const c=ca(k);
-  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا.</p></div></div><div class="w sec"><div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}${CL.filter(x=>x.d===k).map(x=>`<a class="btn b2" href="#c-${x.k}">فصول ${x.n}</a>`).join('')}</div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
+  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا.</p></div></div><div class="w sec"><div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+k+'.pdf')}">اقرأه كاملًا</a>${CL.filter(x=>x.d===k).map(x=>`<a class="btn b2" href="#c-${x.k}">فصول ${x.n}</a>`).join('')}</div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
 }
 
 // Chapitre trigonométrie 3AS
@@ -159,18 +159,27 @@ bi.addEventListener('click',async()=>{if(!inst)return;inst.prompt();await inst.u
 if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)$('#app').hidden=true;
 if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+// Lecteur PDF : titre et page de retour
+let venu='';
+function pdf(u){
+  const f=u.split('/').pop();let n=f;try{n=decodeURIComponent(f)}catch{}
+  const x=[...PDFS,...AUTO].find(x=>(x.u||DOS+x.f)===u),m=n.match(/^cahier-(\w+)\.pdf$/),b=n.match(/^bepc-(\d+)\.pdf$/),e=document.createElement('i');e.innerHTML=x?.t||'';
+  LECTEUR.ouvre($('#v-pdf'),u,m&&ca(m[1])?'دفتر الرياضيات '+ca(m[1]).n:b?'BEPC '+b[1]:e.textContent||n.replace(/\.pdf$/i,''),'#'+(venu||(b?'concours-bepc':x?'c-'+x.k.split(' ')[0]:'cahiers')));
+}
+
 // Navigation
 let cur=null;
 function show(){
   const h=location.hash.slice(1)||'accueil',[a,b]=h.split('-');
-  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='complexes'||a==='sujets'||CHAPS.some(c=>c.id===a)?a:'accueil';
-  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','complexes','sujets',...CHAPS.map(c=>c.id)])$('#v-'+k).hidden=k!==v;
+  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='pdf'?'pdf':a==='complexes'||a==='sujets'||CHAPS.some(c=>c.id===a)?a:'accueil';
+  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','pdf','complexes','sujets',...CHAPS.map(c=>c.id)])$('#v-'+k).hidden=k!==v;
+  if(v==='pdf')pdf(h.slice(4));else LECTEUR.ferme();
   if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='concours')concours(b==='bac'?'bac':'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
   const ch=CHAPS.find(c=>c.id===v);ch?.montre(b);
   if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
-  const tab={classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||(ch?'classes':v);
+  const tab={pdf:/cahier/.test(h)?'cahiers':/bepc|bac-d/.test(h)?'concours':'classes',classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||(ch?'classes':v);
   $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
-  if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;
+  if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;if(a!=='pdf')venu=h;
 }
 addEventListener('hashchange',show);quiz();exos();prog();show();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({qi3:qi,res3:res,...GH.snap()}));

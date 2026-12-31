@@ -134,28 +134,31 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 <section id="v-videos" hidden><div class="top"><div class="w"><h1>الفيديوهات</h1><p>شروح قصيرة لقواعد الرياضيات. تحتاج إلى الإنترنت.</p></div></div><div class="w sec"><div class="fl" id="vf" role="group" aria-label="القسم"></div><div class="vl" id="vl"></div></div></section>
 <section id="v-film" hidden></section>
 <section id="v-cahiers" hidden><div class="top"><div class="w"><h1>دفاتر الرياضيات</h1><p>نزّل الدفتر كاملًا مجانًا، أو اضغط على الغلاف لقراءة فصله الأول.</p></div></div><div class="w sec"><nav class="cov g" id="cov2" aria-label="كل الدفاتر"></nav><div id="pdfs"></div></div></section>
+<section id="v-pdf" hidden></section>
 <section id="v-installer" hidden><div class="top"><div class="w"><h1>ثبّت التطبيق</h1><p>أيقونة على شاشة هاتفك، والدروس تعمل دون إنترنت بعد أول زيارة.</p></div></div><div class="w sec"><button class="btn" type="button" id="bi" hidden>ثبّت الآن</button><p id="biok" hidden>تم التثبيت. ابحث عن الأيقونة على شاشة هاتفك.</p><div class="ins"><div><h2>أندرويد</h2><ol><li>افتح الموقع في Chrome.</li><li>اضغط النقاط الثلاث ⋮ في الأعلى.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol></div><div><h2>آيفون</h2><ol><li>افتح الموقع في Safari.</li><li>اضغط زر المشاركة.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li></ol></div></div><p style="margin-top:20px;color:var(--mut)">الفيديوهات وتنزيل ملفات PDF تحتاج إلى الإنترنت.</p></div></section>
 <section id="v-concours" hidden><div class="top"><div class="w"><h1>المسابقات</h1><p>مواضيع الرياضيات للسنوات السابقة، من 2017 إلى 2026. التنزيل مجاني.</p><nav class="cc" aria-label="اختر المسابقة"><a href="#concours-bepc" data-c="bepc"><b>BEPC</b><span>ابريفه</span></a><a href="#concours-bac" data-c="bac"><b>BAC</b><span>باكلوريا D</span></a></nav></div></div><div class="w sec" id="conc"></div></section>
 <section id="v-trigo" hidden><div class="top"><div class="w"><h1 class="fr">Trigonométrie</h1><p>قسم 3AS، الفصل العاشر</p><div class="bar"><i id="pg3"></i></div><p id="pgt3"></p><nav class="tabs" aria-label="أقسام الفصل"><a href="#trigo" data-t3="cours">الدرس</a><a href="#trigo-qcm" data-t3="qcm">اختبر نفسك</a><a href="#trigo-exos" data-t3="exos">تمارين</a></nav></div></div>
 <div class="w cours" id="g3-cours"><nav class="toc" id="toc3" aria-label="محتوى الدرس"></nav><div><div class="plan" data-tri id="tri1"></div><div id="les3"></div><div class="next"><a class="btn" href="#trigo-qcm">انتهيت من الدرس، اختبر نفسك</a></div></div></div>
 <div class="w qz" id="g3-qcm" hidden></div>
 <div class="w bac" id="g3-exos" hidden><h2>تمارين بحلولها</h2><p style="color:var(--mut)">حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.</p><div id="exl" style="margin-top:20px"></div></div></section>
-<style>.plan .u0{display:flex;align-items:center;gap:14px;padding:4px 18px 12px;color:#cfe4e9}.plan [data-f]{white-space:nowrap}.plan .pre{flex-wrap:wrap}.plan .u0 input{direction:ltr;flex:1;min-width:0;height:32px;accent-color:#f28c28}.plan .pre button[aria-pressed=true]{border-color:#f28c28;color:#ffb066}.plan .pre button:disabled{opacity:.45}.plan .pre button[data-p]{background:#f28c28;color:#0a3341;border-color:#f28c28;font-weight:700}</style>
+<style>.lec{--z:1;overflow-x:auto;margin-top:14px}.pg{width:calc(min(100%,900px)*var(--z));margin:0 auto 14px;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.25)}.pg canvas{display:block;width:100%;height:auto}.top .b2{color:#fff;border-color:#fff}.ach .l{min-height:44px;display:inline-flex;align-items:center;font-weight:500;padding-inline:4px}@media(max-width:560px){.ach li{gap:10px;flex-wrap:wrap}.ach li>div{flex:1 1 100%}.ach .l{flex:1;justify-content:center;border:2px solid var(--line);border-radius:12px;min-height:48px;text-decoration:none}.ach .btn{flex:1}}.tvw{overflow-x:auto;margin-block:10px}.tva{margin:0;direction:ltr}.tva td{border:0;padding:6px 5px;text-align:center;white-space:nowrap;min-width:26px}.tva th{padding:6px 9px}.tva tr+tr td{border-top:1px solid var(--mut)}.tva{border:1px solid var(--mut)}.tva .v td{height:92px;vertical-align:middle}.tva .v td>span,.tva .v i>span{display:flex;height:80px;justify-content:center;gap:0}.tva .v .h{align-items:flex-start;flex-wrap:nowrap}.tva .v .b{align-items:flex-end}.tva .g{font-size:26px;color:var(--ort)}.tva .dd{position:relative}.tva .dd::before{content:'';position:absolute;inset-block:0;left:50%;width:3px;margin-left:-2px;border-inline:1px solid var(--ink,#12303a)}.tva .v .dd{white-space:nowrap}.tva .dd i{display:inline-block;vertical-align:top;font-style:normal;padding-inline:7px}#v-pdf .top{padding-bottom:24px}@media(max-width:560px){.tva{font-size:13.5px}.tva td{padding:6px 1px;min-width:20px}.tva th{padding:6px}.tva .dd i{padding-inline:4px}.tva .g{font-size:21px}}.plan .u0{display:flex;align-items:center;gap:14px;padding:4px 18px 12px;color:#cfe4e9}.plan [data-f]{white-space:nowrap}.plan .pre{flex-wrap:wrap}.plan .u0 input{direction:ltr;flex:1;min-width:0;height:32px;accent-color:#f28c28}.plan .pre button[aria-pressed=true]{border-color:#f28c28;color:#ffb066}.plan .pre button:disabled{opacity:.45}.plan .pre button[data-p]{background:#f28c28;color:#0a3341;border-color:#f28c28;font-weight:700}</style>
 </main>
 <nav class="tab" aria-label="التنقل"><a data-nav="accueil" href="#accueil">الرئيسية</a><a data-nav="classes" href="#classes">الأقسام</a><a data-nav="videos" href="#videos">فيديو</a><a data-nav="cahiers" href="#cahiers">الدفاتر</a><a data-nav="concours" href="#concours">المسابقات</a></nav>
 <style>footer{background:var(--deep2);color:#d6e8ec}footer .w{padding-block:30px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}footer b{color:#fff;display:block}</style>
 <footer><div class="w"><div><b>أكاديمية الغيلاني للرياضيات</b>إعداد الأستاذ <bdi>Prof Abdi Elghaylani</bdi></div><div>عندك سؤال؟ واتساب <a href="https://wa.me/22227144303" dir="ltr">27144303</a><br><a data-part href="#">شارك الموقع مع زميلك</a></div></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="complexes-cours.js?v=11"></script>
-<script src="complexes-bac.js?v=11"></script>
-<script src="complexes-type.js?v=11"></script>
-<script src="sujets-bac-d.js?v=11"></script>
-<script src="app.js?v=11"></script>
-<script src="trigo-3as.js?v=11"></script>
-<script src="videos.js?v=11"></script>
-<script src="suites-7d.js?v=11"></script>
-<script src="chapitre.js?v=11"></script>
-<script src="academie.js?v=11"></script>
-<script src="langue.js?v=11"></script>
-<script src="compteur.js?v=11"></script>
+<script src="complexes-cours.js?v=12"></script>
+<script src="complexes-bac.js?v=12"></script>
+<script src="complexes-type.js?v=12"></script>
+<script src="sujets-bac-d.js?v=12"></script>
+<script src="app.js?v=12"></script>
+<script src="trigo-3as.js?v=12"></script>
+<script src="videos.js?v=12"></script>
+<script src="suites-7d.js?v=12"></script>
+<script src="fonctions-7d.js?v=12"></script>
+<script src="chapitre.js?v=12"></script>
+<script src="lecteur.js?v=12"></script>
+<script src="academie.js?v=12"></script>
+<script src="langue.js?v=12"></script>
+<script src="compteur.js?v=12"></script>
 </body></html>

@@ -31,11 +31,53 @@ function escalier(el){
   $('input',el).addEventListener('input',e=>{u0=+e.target.value;draw()});
   draw();
 }
-const ANIM={escalier};
+
+// Repère commun : zone tracée, axes, fonctions
+const repere=(x,y,W,H)=>{const X=v=>(v-x[0])/(x[1]-x[0])*W,Y=v=>H-(v-y[0])/(y[1]-y[0])*H;return{X,Y,
+  axes:(g,a)=>{let s='';for(let k=Math.ceil(x[0]);k<=x[1];k++)s+=`M${X(k).toFixed(1)} 0V${H}`;for(let k=Math.ceil(y[0]);k<=y[1];k++)s+=`M0 ${Y(k).toFixed(1)}H${W}`;return `<path d="${s}" stroke="${g}"/><path d="M0 ${Y(0)}H${W}M${X(0)} 0V${H}" stroke="${a}" stroke-width="1.6"/>`},
+  trace:(f,a,b)=>{let s='',on=false;for(let k=0;k<=400;k++){const v=a+(b-a)*k/400,z=f(v);if(!isFinite(z)||Math.abs(z)>60){on=false;continue}s+=`${on?'L':'M'}${X(v).toFixed(1)} ${Y(z).toFixed(1)}`;on=true}return s}}};
+// Figure d'un exercice : f = [fonction, a, b, pointillé], A = asymptotes ou tangentes, P = points
+const courbe=t=>{
+  const W=330,H=Math.min(400,Math.max(230,W*(t.y[1]-t.y[0])/(t.x[1]-t.x[0]))),r=repere(t.x,t.y,W,H);
+  const d=t.A.map(a=>a.v!=null?`M${r.X(a.v)} 0V${H}`:r.trace(x=>a.m*x+a.p,...t.x)).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="منحنى الدالة" style="width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px">${r.axes('#dfeaec','#5d7f88')}<path d="${d}" fill="none" stroke="#c05f00" stroke-width="1.8" stroke-dasharray="7 5"/>${t.f.map(([f,a,b,p])=>`<path d="${r.trace(f,a,b)}" fill="none" stroke="${p?'#4b7f8d':'#0f4454'}" stroke-width="${p?2:3}"${p?' stroke-dasharray="3 4"':''}/>`).join('')}${t.P.map(([x,y,n])=>`<circle cx="${r.X(x)}" cy="${r.Y(y)}" r="4.5" fill="#f28c28"/><text x="${r.X(x)+9}" y="${r.Y(y)+17}" fill="#0f4454" font-size="16" font-weight="700">${n}</text>`).join('')}<text x="${r.X(1)}" y="${r.Y(0)+15}" font-size="12" fill="#3d5d66" text-anchor="middle">1</text><text x="${r.X(0)-6}" y="${r.Y(1)+4}" font-size="12" fill="#3d5d66" text-anchor="end">1</text></svg>`};
+
+// Tangente mobile
+function tangente(el){
+  const F=[{n:'x³ − 3x + 1',f:x=>x**3-3*x+1,d:x=>3*x*x-3,u:-1.7},{n:'x + 1/(x − 1)',f:x=>x+1/(x-1),d:x=>1-1/(x-1)**2,u:2.5,t:1}];
+  const x=[-3.5,4.5],y=[-4,5.6],W=432,H=330,r=repere(x,y,W,H);let i=0,a=F[0].u;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="المنحنى ومماسه"></svg><div class="out fr"></div><div class="say" aria-live="polite"></div><label class="u0"><span>حرّك النقطة</span><input type="range" min="-3" max="4" step="0.1"></label><div class="pre fr">${F.map((f,k)=>`<button type="button" data-f="${k}">f(x) = ${f.n}</button>`).join('')}</div>`;
+  const draw=()=>{
+    const {f,d,t}=F[i],trou=t!=null&&Math.abs(a-t)<1e-9,m=trou?0:Math.round(d(a)*1e6)/1e6,b=trou?0:f(a),c=trou?'':m>0?'#7fe0c4':m<0?'#ff9d8a':'#ffd23f';
+    $('svg',el).innerHTML=r.axes('#1d5567','#9cc5ce')+`<path d="${t!=null?r.trace(f,x[0],t-.01)+r.trace(f,t+.01,x[1]):r.trace(f,...x)}" fill="none" stroke="#fff" stroke-width="3"/>`+(trou?'':`<path d="${r.trace(v=>m*(v-a)+b,...x)}" stroke="${c}" stroke-width="3" fill="none"/><circle cx="${r.X(a)}" cy="${r.Y(b)}" r="8" fill="#f28c28"/>`)+`<text x="${r.X(1)}" y="${r.Y(0)+17}" fill="#cfe4e9" font-size="13" text-anchor="middle">1</text><text x="${r.X(0)-8}" y="${r.Y(1)+5}" fill="#cfe4e9" font-size="13" text-anchor="end">1</text>`;
+    $('.out',el).innerHTML=[['x =',dec(a,1)],['f(x) =',trou?'—':dec(b,2)],['f ′(x) =',trou?'—':dec(m,2)]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+    $('.say',el).textContent=trou?'العدد 1 ليس في مجموعة التعريف.':m>0?'المماس يصعد: المشتقة موجبة.':m<0?'المماس ينزل: المشتقة سالبة.':'المماس أفقي: المشتقة تساوي صفرًا.';
+    $('input',el).value=a;$$('[data-f]',el).forEach((q,k)=>q.setAttribute('aria-pressed',k===i));
+  };
+  el.addEventListener('click',e=>{const q=e.target.closest('[data-f]');if(q){i=+q.dataset.f;a=F[i].u;draw()}});
+  $('input',el).addEventListener('input',e=>{a=+e.target.value;draw()});
+  draw();
+}
+
+// Dichotomie : x³ + x − 1 = 0 sur [0 ; 1]
+function dichotomie(el){
+  const f=x=>x**3+x-1,x=[-.25,1.25],y=[-1.35,1.35],W=432,H=290,r=repere(x,y,W,H);let a=0,b=1,n=0;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="حصر حل المعادلة"></svg><div class="out fr"></div><div class="say" aria-live="polite"></div><div class="pre"><button type="button" data-p>قسّم المجال</button><button type="button" data-z>من البداية</button></div>`;
+  const draw=()=>{
+    $('svg',el).innerHTML=r.axes('#1d5567','#9cc5ce')+`<rect x="${r.X(a)}" y="0" width="${Math.max(2,r.X(b)-r.X(a))}" height="${H}" fill="#f28c28" opacity=".28"/><path d="${r.trace(f,...x)}" fill="none" stroke="#fff" stroke-width="3"/>${[a,b].map(v=>`<circle cx="${r.X(v)}" cy="${r.Y(f(v))}" r="5.5" fill="${f(v)<0?'#ff9d8a':'#7fe0c4'}"/>`).join('')}<text x="${r.X(1)}" y="${r.Y(0)+18}" fill="#cfe4e9" font-size="13" text-anchor="middle">1</text><text x="${r.X(1.2)}" y="${r.Y(-1.2)}" fill="#cfe4e9" font-size="15" text-anchor="end">f(x) = x³ + x − 1</text>`;
+    $('.out',el).innerHTML=[['a =',dec(a,4)],['b =',dec(b,4)],['f(a) =',dec(f(a),3)],['f(b) =',dec(f(b),3)]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+    $('.say',el).textContent=!n?'f(a) سالب وf(b) موجب: الحل بين a وb.':`بعد ${n} ${n>2&&n<11?'مرات':'مرة'}: الحل محصور بين a وb.`;
+    $('[data-p]',el).disabled=n>=8;
+  };
+  el.addEventListener('click',e=>{if(e.target.closest('[data-p]')){const m=(a+b)/2;f(m)<0?a=m:b=m;n++}else if(e.target.closest('[data-z]')){a=0;b=1;n=0}else return;draw()});
+  draw();
+}
+const ANIM={escalier,tangente,dichotomie};
 
 for(const C of CHAPS){
   const {id,cours,qcm:Q,type:E}=C,KEY='ghaylani-'+id,s=document.createElement('section');
   let st={q:0,e:[]};try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+  for(const b of E)if(b.tr)b.svg=courbe(b.tr);
   s.id='v-'+id;s.hidden=true;
   const T=[['cours','الدرس'],['qcm','أسئلة'],['type','تمارين']];
   s.innerHTML=`<div class="top"><div class="w"><h1 class="fr">${C.fr}</h1><p>${C.ar}</p><div class="bar"><i></i></div><p class="pgt"></p><nav class="tabs" aria-label="أقسام الفصل">${T.map(([k,t])=>`<a href="#${id}${k==='cours'?'':'-'+k}" data-o="${k}">${t}</a>`).join('')}</nav></div></div>

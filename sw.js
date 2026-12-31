@@ -1,6 +1,6 @@
 // Hors ligne : réseau d'abord, copie gardée ensuite
 const C='ghaylani-2', K='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/', G='https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;700&display=swap';
-const SITE=['./','index.html','app.js','academie.js','langue.js','videos.js','trigo-3as.js','complexes-cours.js','complexes-bac.js','complexes-type.js','sujets-bac-d.js','suites-7d.js','chapitre.js','liste.json','manifest.webmanifest','icon-192.png'];
+const SITE=['./','index.html','app.js','academie.js','langue.js','videos.js','trigo-3as.js','complexes-cours.js','complexes-bac.js','complexes-type.js','sujets-bac-d.js','suites-7d.js','fonctions-7d.js','chapitre.js','lecteur.js','liste.json','manifest.webmanifest','icon-192.png'];
 const EXT=[K+'katex.min.css',K+'katex.min.js',...['Main-Regular','Main-Bold','Main-Italic','Math-Italic','AMS-Regular','Size1-Regular','Size2-Regular','Size3-Regular','Size4-Regular'].map(f=>`${K}fonts/KaTeX_${f}.woff2`)];
 const cors=u=>fetch(u,{mode:'cors',credentials:'omit'});
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil((async()=>{
@@ -20,7 +20,7 @@ self.addEventListener('fetch',e=>{
       const vieux=async()=>await c.match(k)||(q.mode==='navigate'?await c.match('index.html'):undefined);
       try{return await Promise.race([net,new Promise((_,x)=>setTimeout(x,4000))])}catch{return await vieux()||net}
     })());
-  }else if(/^(cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com)$/.test(u.hostname)){
+  }else if(/^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com)$/.test(u.hostname)){
     e.respondWith((async()=>{const c=await caches.open(C),m=await c.match(q.url);if(m)return m;const r=await fetch(q);if(r.ok)c.put(q.url,r.clone());return r})());
   }
 });
