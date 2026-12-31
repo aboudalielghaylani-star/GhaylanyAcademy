@@ -1,2 +1,4 @@
 # سطر لكل كتاب أو رابط: القسم | العنوان | الرابط
 # مثال: 7D | Livre de maths 7D | https://...
+7D | Contrôle continu de maths 7D, 25 sujets (Horma Hamoud, AMIMATHS) | https://maurimath.net/documents/EAmisM/ControleContinu7D.pdf
+4AS | Contrôle continu de maths 4AS, 42 sujets (Horma Hamoud, Mohamed Ahmed Mahmoud, AMIMATHS) | https://maurimath.net/documents/EAmisM/ControleContinu4AS.pdf

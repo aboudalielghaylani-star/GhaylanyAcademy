@@ -2,7 +2,7 @@
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)];
 const MAC={'\\ii':'\\mathrm{i}','\\ee':'\\mathrm{e}','\\pv':'\\,;\\,','\\RR':'\\mathbb{R}','\\CC':'\\mathbb{C}','\\vv':'\\overrightarrow{#1}','\\abs':'\\left|#1\\right|','\\Oij':'(O\\,;\\,\\vec\\imath,\\vec\\jmath)','\\sys':'\\left\\{\\begin{aligned}&#1\\\\&#2\\end{aligned}\\right.','\\dd':'\\,\\mathrm{d}x','\\limx':'\\lim\\limits_{x\\to #1}','\\limn':'\\lim\\limits_{n\\to+\\infty}','\\Ouv':'(O\\,;\\,\\vec u,\\vec v)'};
 const K=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,throwOnError:false,macros:{...MAC}})}catch{return `<code>${t}</code>`}};
-const tx=s=>s.replace(/\$\$([\s\S]+?)\$\$/g,(_,t)=>K(t,true)).replace(/\$([^$]+)\$([.,;)]?)/g,(_,t,p)=>p&&t.length<24?`<span class="nw">${K(t,false)}${p}</span>`:K(t,false)+p);
+const tx=s=>s.split(/(\$[^$]*\$|<[^>]*>)/).map((m,i)=>i%2?m:m.replace(/ (?=[?:;!])/g,'\u00a0')).join('').replace(/\$\$([\s\S]+?)\$\$/g,(_,t)=>K(t,true)).replace(/\$([^$]+)\$([.,;)]?)/g,(_,t,p)=>p&&t.length<24?`<span class="nw">${K(t,false)}${p}</span>`:K(t,false)+p);
 
 // WhatsApp : résultat, erreur, partage
 const wa=t=>'https://wa.me/22227144303?text='+encodeURIComponent('السلام عليكم أستاذ، '+t);
@@ -112,7 +112,7 @@ qz.addEventListener('click',e=>{
 $('#fq').innerHTML=[['مجموعات النقط',10],['معادلة من الدرجة الثالثة',9],['طبيعة مثلث',9],['قوى عدد مركب',9],['متوازي أضلاع',8]].map(([t,n])=>`<div><span>${t}</span><u><i style="width:${n*10}%"></i></u><b>${n}/10</b></div>`).join('');
 let yr=BAC[0].y;
 const years=()=>$('#yrs').innerHTML=BAC.map(b=>`<button type="button" data-y="${b.y}" aria-pressed="${b.y===yr}">${b.y}${st.bac.includes(b.y)?'<small>أنجزته</small>':''}</button>`).join('');
-const leaf=q=>`<div class="h"><details class="hi"><summary>Indice</summary><div class="in">${tx(INDICES[q.i]||q.i)}</div></details><details><summary>Solution</summary><div class="in">${tx(q.s)}</div></details></div>`;
+const leaf=q=>`<div class="h"><details class="hi"><summary>Indice</summary><div class="in">${Array.isArray(q.i)?`<span class="sar">${tx(q.i[0])}</span><span class="sfr">${tx(q.i[1])}</span>`:tx(INDICES[q.i]||q.i)}</div></details><details><summary>Solution</summary><div class="in">${tx(q.s)}</div></details></div>`;
 const pt=q=>q.p?` <span class="pt">${q.p} pt</span>`:'';
 const corps=(b,ok,ou)=>`<div class="${b.fig||b.svg?'g2':'g1'}"><div>${b.intro?`<p>${tx(b.intro)}</p>`:''}${b.note?`<p class="avis"><b>À noter :</b> ${tx(b.note)}</p>`:''}${b.q.map((q,i)=>`<div class="Q"><p><b class="n">${i+1}.</b>${tx(q.t)}${pt(q)}</p>${q.q?q.q.map((s,j)=>`<div class="sq"><p><b>${'abcdef'[j]})</b>${tx(s.t)}${pt(s)}</p>${leaf(s)}</div>`).join(''):leaf(q)}</div>`).join('')}<div class="done"><button class="btn" type="button" data-ok>${ok?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}</button>${erreur(ou)}</div></div>${b.fig||b.svg?`<div class="fig"><details><summary>أظهر الشكل</summary>${b.svg||fig(b.fig)}</details></div>`:''}</div>`;
 function sujet(){

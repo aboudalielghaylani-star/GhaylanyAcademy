@@ -72,19 +72,22 @@ function dichotomie(el){
   el.addEventListener('click',e=>{if(e.target.closest('[data-p]')){const m=(a+b)/2;f(m)<0?a=m:b=m;n++}else if(e.target.closest('[data-z]')){a=0;b=1;n=0}else return;draw()});
   draw();
 }
-const ANIM={escalier,tangente,dichotomie};
+const ANIM={escalier,tangente,dichotomie,...OUTILS};
 
 for(const C of CHAPS){
-  const {id,cours,qcm:Q,type:E}=C,KEY='ghaylani-'+id,s=document.createElement('section');
+  C.montre=v=>{C.montre=batir(C);C.montre(v)};
+  const s=document.createElement('section');s.id='v-'+C.id;s.hidden=true;$('main').append(s);
+}
+// Un chapitre est construit à sa première ouverture
+function batir(C){
+  const {id,cours,qcm:Q,type:E}=C,KEY='ghaylani-'+id,s=$('#v-'+id);
   let st={q:0,e:[]};try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
   for(const b of E)if(b.tr)b.svg=courbe(b.tr);
-  s.id='v-'+id;s.hidden=true;
   const T=[['cours','الدرس'],['qcm','أسئلة'],['type','تمارين']];
   s.innerHTML=`<div class="top"><div class="w"><h1 class="fr">${C.fr}</h1><p>${C.ar}</p><div class="bar"><i></i></div><p class="pgt"></p><nav class="tabs" aria-label="أقسام الفصل">${T.map(([k,t])=>`<a href="#${id}${k==='cours'?'':'-'+k}" data-o="${k}">${t}</a>`).join('')}</nav></div></div>
 <div class="w cours" data-v="cours"><nav class="toc" aria-label="محتوى الدرس">${cours.map(x=>`<button type="button" data-s="${x.id}">${tx(x.fr)}</button>`).join('')}</nav><div>${cours.map(x=>`<section class="les" id="${id}-s-${x.id}"><h2>${tx(x.fr)}</h2><p class="idee"><b>الفكرة ببساطة:</b> <span>${x.ar}</span></p>${x.anim?`<div class="plan" data-anim="${x.anim}"></div>`:''}${x.b.map(b=>b.k?`<div class="c ex"><h3>Application</h3><div>${tx(b.t)}</div><details><summary>Voir la solution</summary><div>${tx(b.h)}</div></details></div>`:`<div class="c"><h3>${tx(b.t)}</h3><div>${tx(b.h)}</div></div>`).join('')}</section>`).join('')}<div class="next"><a class="btn" href="#${id}-qcm">انتهيت من الدرس، اختبر نفسك</a></div></div></div>
 <div class="w qz" data-v="qcm" hidden></div>
-<div class="w bac" data-v="type" hidden><h2>تمارين على نمط الباك</h2><p style="color:var(--mut)">تمارين جديدة بحلولها. حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.</p><div class="yrs t6"></div><article class="sj"></article></div>`;
-  $('main').append(s);
+<div class="w bac" data-v="type" hidden><h2>${C.simple?'تمارين بحلولها':'تمارين على نمط الباك'}</h2><p style="color:var(--mut)">${C.simple?'حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.':'تمارين جديدة بحلولها. حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.'}</p><div class="yrs t6"></div><article class="sj"></article></div>`;
   $$('[data-anim]',s).forEach(e=>ANIM[e.dataset.anim](e));
   const prog=()=>{const p=Math.round(50*st.q/Q.length+50*st.e.length/E.length);$('.bar i',s).style.width=p+'%';$('.pgt',s).textContent=`أنجزت ${p}% من الفصل: أفضل نتيجة ${st.q} من ${Q.length}، و${st.e.length} من ${E.length} تمارين`};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{} prog()};
@@ -111,11 +114,12 @@ for(const C of CHAPS){
 
   let ty=0;const ch=$('.yrs',s),ar=$('.sj',s);
   const liste=()=>ch.innerHTML=E.map((_,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ty}">${i+1}${st.e.includes(i)?'<small>أنجزته</small>':''}</button>`).join('');
-  const exo=()=>{const b=E[ty];ar.innerHTML=`<header><h2>Exercice ${ty+1} : ${b.n}</h2><p class="meta">${b.pts}</p></header>${corps(b,st.e.includes(ty),`${C.cl}، ${C.fr}، تمرين ${ty+1}`)}`};
+  const exo=()=>{const b=E[ty];ar.innerHTML=`<header><h2>Exercice ${ty+1} : ${b.n}</h2>${b.pts?`<p class="meta">${b.pts}</p>`:''}</header>${corps(b,st.e.includes(ty),`${C.cl}، ${C.fr}، تمرين ${ty+1}`)}`};
   ch.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){ty=+b.dataset.i;liste();exo();ar.scrollIntoView({behavior:calme?'auto':'smooth'})}});
   ar.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){const on=!st.e.includes(ty);st.e=on?[...st.e,ty]:st.e.filter(i=>i!==ty);save();liste();b.textContent=on?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}});
 
-  C.montre=b=>{const t=['qcm','type'].includes(b)?b:'cours';$$('[data-v]',s).forEach(x=>x.hidden=x.dataset.v!==t);$$('[data-o]',s).forEach(l=>l.dataset.o===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'))};
+  const montre=b=>{const t=['qcm','type'].includes(b)?b:'cours';$$('[data-v]',s).forEach(x=>x.hidden=x.dataset.v!==t);$$('[data-o]',s).forEach(l=>l.dataset.o===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'))};
   quiz();liste();exo();prog();
+  return montre;
 }
 })();
