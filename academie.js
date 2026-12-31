@@ -13,6 +13,7 @@ const {$,$$,tx,envoi,remplir,erreur}=GH, WA=t=>'https://wa.me/22227144303?text='
 // Cahiers : p = pages, v = pages de l'extrait, c = chapitres, o = chapitres en ligne
 const NB=[
 {k:'1as',n:'1AS',s:'السنة الأولى إعدادية',p:69,v:9,c:['Entiers naturels','Segments, demi-droites et droites','Nombres décimaux et fractions','Triangles et parallélogrammes','Proportionnalité et pourcentage','Angles','Cercles et disques','Statistique','Cube, pavé droit et prisme droit']},
+{k:'2as',n:'2AS',s:'السنة الثانية إعدادية',p:78,v:12,c:['Entiers relatifs','Décimaux relatifs','Nombres rationnels','Calcul littéral','Repères et vecteurs','Équations et inéquations','Polygones','Projection orthogonale','Droites et cercles','Transformations','Statistiques','Cylindre, sphère et boule']},
 {k:'3as',n:'3AS',s:'السنة الثالثة إعدادية',p:70,v:6,c:['Arithmétique','Nombres réels et opérations','Calcul littéral','Équations, inéquations et systèmes','Angles et cercles','Théorème de Pythagore','Repères et droites du plan','Projection dans le plan','Théorème de Thalès','Trigonométrie','Transformations dans le plan','Fonctions linéaires et affines','Dénombrement et probabilités','Pyramide et cône de révolution','Logique et raisonnement'],o:{9:'#trigo'}},
 {k:'4as',n:'4AS',s:'السنة الرابعة إعدادية',p:63,v:5,c:['Nombres réels et opérations','Ordre, intervalles et valeur absolue','Racines carrées','Calcul littéral','Équations et inéquations','Vecteurs du plan','Repère du plan','Équations de droites','Systèmes d\'équations et d\'inéquations','Projection dans le plan','Théorème de Thalès','Transformations dans le plan','Trigonométrie','Fonctions affines','Probabilités','Pyramide','Cône de révolution']},
 {k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
@@ -22,7 +23,7 @@ for(const c of CHAPS)(NB.find(x=>x.k===c.cahier).o??={})[c.rang]='#'+c.id;
 const ca=k=>NB.find(c=>c.k===k);
 // Classes : d = cahier
 const CL=[
-{k:'1as',n:'1AS',s:'السنة الأولى إعدادية',d:'1as'},{k:'2as',n:'2AS',s:'السنة الثانية إعدادية'},
+{k:'1as',n:'1AS',s:'السنة الأولى إعدادية',d:'1as'},{k:'2as',n:'2AS',s:'السنة الثانية إعدادية',d:'2as'},
 {k:'3as',n:'3AS',s:'السنة الثالثة إعدادية',d:'3as'},{k:'4as',n:'4AS',s:'السنة الرابعة إعدادية',d:'4as'},
 {k:'5c',n:'5C',s:'الخامسة ثانوية، رياضيات',d:'5cd'},{k:'5d',n:'5D',s:'الخامسة ثانوية، علوم',d:'5cd'},
 {k:'6c',n:'6C',s:'السادسة ثانوية، رياضيات',d:'6cd'},{k:'6d',n:'6D',s:'السادسة ثانوية، علوم',d:'6cd'},
