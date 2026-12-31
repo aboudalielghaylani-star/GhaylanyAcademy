@@ -3,11 +3,10 @@
 const DOS='', VID='';
 const PDFS=[
 {k:'3as 4as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37,f:'revision-3as-4as.pdf'},
-...Array.from({length:7},(_,i)=>[{k:'3as',t:`الامتحان المقترح ${i+1}، 3AS`,p:1,f:`sujet-3as-${i+1}.pdf`,y:'c'},{k:'3as',t:`حل الامتحان المقترح ${i+1}، 3AS`,p:1,f:`corrige-3as-${i+1}.pdf`,y:'c'}]).flat(),
+...Array.from({length:7},(_,i)=>[{k:'3as',t:`الامتحان المقترح ${i+1}، 3AS`,p:1,f:`sujet-3as-${i+1}.pdf`,y:'c'}]).flat(),
 {k:'7d',t:'سلسلة المتتاليات، 5 تمارين، 7D',p:2,f:'serie-7d-suites.pdf'},
 {k:'7d',t:'سلسلة الدوال والمستقيمات المقاربة، 5 تمارين، 7D',p:2,f:'serie-7d-asymptotes.pdf'},
 {k:'5c 5d',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
-{k:'5c 5d',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
 ];
 const {$,$$,tx,envoi,remplir,erreur}=GH, WA=t=>'https://wa.me/22227144303?text='+encodeURIComponent('السلام عليكم أستاذ، '+t);
 // Cahiers : p = pages, v = pages de l'extrait, c = chapitres, o = chapitres en ligne
@@ -19,7 +18,7 @@ const NB=[
 {k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
 {k:'6cd',n:'6C-6D',s:'السنة السادسة ثانوية',p:53,v:5,c:['Polynômes et fractions rationnelles','Équations, inéquations et systèmes','Matrices','Suites numériques','Fonctions, limites et continuité','Dérivation, primitives et étude de fonctions','Dénombrement','Probabilités et échantillonnage','Calcul vectoriel et barycentre','Produit scalaire','Angles orientés et fonctions trigonométriques','Transformations du plan']},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',p:48,v:6,c:['Nombres complexes','Suites numériques','Généralités sur les fonctions','Calcul intégral','Fonction logarithme','Fonction exponentielle','Équations différentielles','Probabilités et échantillonnage'],o:{0:'#complexes'}}];
-for(const c of CHAPS)(NB.find(x=>x.k===c.cahier).o??={})[c.rang]='#'+c.id;
+for(const c of CHAPS)(NB.find(x=>x.k===c.cahier).o??={})[c.rang]??='#'+c.id;
 const ca=k=>NB.find(c=>c.k===k);
 // Classes : d = cahier
 const CL=[
@@ -28,7 +27,7 @@ const CL=[
 {k:'5c',n:'5C',s:'الخامسة ثانوية، رياضيات',d:'5cd'},{k:'5d',n:'5D',s:'الخامسة ثانوية، علوم',d:'5cd'},
 {k:'6c',n:'6C',s:'السادسة ثانوية، رياضيات',d:'6cd'},{k:'6d',n:'6D',s:'السادسة ثانوية، علوم',d:'6cd'},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',d:'7d'}].map(c=>{const h=ca(c.d);if(!h)return c;
-  const t=h.c.filter(x=>c.k!=='5d'||!x.endsWith('(5C)')).map(x=>x.replace(' (5C)',''));const o={};for(const i in h.o||{}){const x=CHAPS.find(x=>'#'+x.id===h.o[i]);if(!x?.cls||x.cls.includes(c.k))o[i]=h.o[i]}return{...c,p:h.p,o,c:t}});
+  const t=h.c.filter(x=>c.k!=='5d'||!x.endsWith('(5C)')).map(x=>x.replace(' (5C)',''));const o={...h.o};for(const x of CHAPS)if(x.cls&&x.cahier===c.d){if(x.cls.includes(c.k))o[x.rang]='#'+x.id;else if(o[x.rang]==='#'+x.id)delete o[x.rang]}return{...c,p:h.p,o,c:t}});
 const by=k=>CL.find(c=>c.k===k);
 
 // Accueil
@@ -55,12 +54,14 @@ fetch('liens.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{
   let n=0;for(const x of t.split('\n')){const [a,b,u]=x.split('|').map(s=>s.trim());if(x.startsWith('#')||!/^https?:\/\//.test(u||''))continue;const k=cle(a);if(!by(k.split(' ')[0])&&!CONC[k])continue;AUTO.push({k,t:esc(b),u:esc(u),y:genre(b)==='s'?'l':genre(b),web:1});n++}
   if(n){tous();show()}
 }).catch(()=>{});
+// Corrigés réservés à l'espace élève
+const RESERVE=/^(5[CD] - (Devoir|Composition) \d|7D - Je me teste.*) corrig/i;
 fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   const vus=new Set();
   for(const f of l){
     const nom=f.split('/').pop().normalize('NFC').replace(/├./g,m=>DOS8[m]||m),m=nom.match(RN);
     const bd=nom.match(/^bac-d-(\d{4}(?:-c)?)\.pdf$/);if(bd)BD.add(bd[1]);
-    if(!m||/^bac-d-\d{4}(-c)?\.pdf$|^bepc-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom))continue;
+    if(!m||/^bac-d-\d{4}(-c)?\.pdf$|^bepc-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom)||RESERVE.test(nom))continue;
     const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
     if(vus.has(id)||/^cahier de maths$/i.test(t)&&by(k)?.d)continue;vus.add(id);
     const u=f.replace(/^\//,'').split('/').map(encodeURIComponent).join('/');
@@ -132,7 +133,7 @@ $('#v-classe').addEventListener('click',e=>{const b=e.target.closest('[data-ry]'
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${ajout(k)}${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${['3as','5c','5d','7d'].includes(k)?'<p style="margin-top:16px">تصحيح الفروض والامتحانات يُنشر <a class="l" href="eleves.html">في قسم الطلاب</a>.</p>':''}${ajout(k)}${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier

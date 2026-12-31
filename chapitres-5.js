@@ -92,6 +92,7 @@ function leibniz(el){
   sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);va(e)});sv.addEventListener('pointermove',e=>{if(sv.hasPointerCapture(e.pointerId))va(e)});
   el.addEventListener('input',e=>{M='x'in e.target.dataset?[+e.target.value,M[1]]:[M[0],+e.target.value];draw()});el.addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){i=+b.dataset.f;draw()}});draw();
 }
+Object.assign(GH,{nb,deux,pas});
 Object.assign(OUTILS,{horner,trinome,conique,balance,triangle,leibniz});
 
 const r=String.raw;
@@ -244,4 +245,13 @@ type:[
 {n:'La moyenne est un barycentre',intro:r`Dans une matière, le premier devoir a pour coefficient $2$, le second $3$ et la composition $5$. Brahim a eu $8$ et $14$ aux devoirs.`,q:[
  {t:r`Sur un axe, $A$, $B$ et $C$ ont pour abscisses $8$, $14$ et $x$. Écrire sa moyenne comme l'abscisse d'un barycentre.`,i:['المعاملات 2 و3 و5.','Les coefficients sont $2$, $3$ et $5$.'],s:r`C'est l'abscisse de $G=\mathrm{bar}\{(A\pv2)\,;\,(B\pv3)\,;\,(C\pv5)\}$ : $x_G=\dfrac{16+42+5x}{10}=\dfrac{58+5x}{10}$.`},
  {t:r`Quelle note minimale lui faut-il à la composition pour avoir au moins $12$ de moyenne ?`,i:['$58+5x\\geq120$.','$58+5x\\geq120$.'],s:r`$5x\geq62$, donc $x\geq12{,}4$.`}]}]});
+// Barycentre pour la 5D : sans homothétie, fonction de Leibniz ni ensembles de points
+const B5=CHAPS.at(-1),par=B5.cours.find(c=>c.id==='par');
+CHAPS.push({...B5,id:'bary5d',cl:'5D',cls:['5d'],ar:'قسم 5D، الفصل السادس',arf:'Classe de 5D, chapitre 6',
+ cours:B5.cours.filter(c=>c.id!=='lei').map(c=>c!==par?c:{...c,fr:'Segment, triangle, parallélogramme',b:[par.b[0],par.b[1],
+  {k:1,t:r`$A$, $B$, $C$ ne sont pas alignés et $D=\mathrm{bar}\{(A\pv1)\,;\,(B\pv-1)\,;\,(C\pv1)\}$. Nature de $ABCD$ ?`,h:r`$\vv{DA}-\vv{DB}+\vv{DC}=\vec0$, donc $\vv{DA}=\vv{DB}-\vv{DC}=\vv{CB}$, soit $\vv{AD}=\vv{BC}$ : $ABCD$ est un parallélogramme.`}]}),
+ qcm:[...B5.qcm.filter(q=>q.s!=='lei'&&!q.q.includes('homothétie')),
+  {s:'par',q:r`$G=\mathrm{bar}\{(A\pv5)\,;\,(B\pv-2)\}$. Le point $G$ est :`,a:['entre $A$ et $B$','au milieu de $[AB]$','sur $(AB)$, hors de $[AB]$'],r:2,e:'Les coefficients sont de signes contraires.'},
+  {s:'ali',q:r`$G=\mathrm{bar}\{(A\pv1)\,;\,(B\pv1)\,;\,(C\pv3)\}$ et $J=\mathrm{bar}\{(B\pv1)\,;\,(C\pv3)\}$. Alors $G$ appartient à la droite :`,a:['$(AJ)$','$(BJ)$','$(BC)$'],r:0,e:r`Par associativité, $G=\mathrm{bar}\{(A\pv1)\,;\,(J\pv4)\}$.`}],
+ type:B5.type.filter(e=>e.n!=='Ensembles de points')});
 }
