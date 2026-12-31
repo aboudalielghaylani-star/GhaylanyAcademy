@@ -1,7 +1,7 @@
 // Version française : texte arabe exact, puis sa traduction
 {
 const T={
-'فضاء الطلاب':'Espace élèves','لطلاب مدارس موارد النجاح: نتائج الفروض وحلول الدفاتر.':'Pour les élèves de l\'école : notes des devoirs et solutions des cahiers.','دخول الطلاب':'Connexion élèves','الطلاب':'Élèves',
+'فضاء الطلاب':'Espace élèves','سجل لتصل إلى نتائجك وحلول الدفاتر.':'Inscris-toi pour voir tes notes et les solutions des cahiers.','التسجيل والدخول':'Inscription et connexion','الطلاب':'Élèves',
 'كتب':'à lire','افتح الرابط':'Ouvrir le lien','سلاسل':'exercices','فروض':'contrôles','امتحانات':'examens','ملفات القسم':'Fichiers de la classe','لا توجد ملفات هنا بعد.':'Pas encore de fichier ici.','ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.':'PDF gratuits. Les devoirs et compositions sont dans la page de chaque classe.',
 'الخامسة ثانوية، رياضيات':'5e année, mathématiques','الخامسة ثانوية، علوم':'5e année, sciences','السادسة ثانوية، رياضيات':'6e année, mathématiques','السادسة ثانوية، علوم':'6e année, sciences',
 'فروض وامتحانات 5C-5D':'Devoirs et compositions 5C-5D','ملفات أخرى':'Autres fichiers',

@@ -15,8 +15,9 @@ const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('
 $('#sortir').onclick=async()=>{await sb.auth.signOut({scope:'local'});entree()};
 
 function entree(m=''){
-  $('#sortir').hidden=true;tete('فضاء الطلاب','خاص بطلاب مدارس موارد النجاح');
-  app.innerHTML=`<form class="box" id="f"><label for="lo">رقم الطالب</label><input id="lo" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="2as-07" required><label for="co">الرمز السري</label><input id="co" dir="ltr" type="password" autocomplete="current-password" required><button class="btn">دخول</button><p class="msg ko" role="alert">${e(m)}</p><p class="aide" style="margin-top:18px">يعطيك الأستاذ رقمك ورمزك. نسيت الرمز؟ اطلب منه رمزا جديدا.</p></form>`;
+  $('#sortir').hidden=true;tete('فضاء الطلاب','سجل أو ادخل إلى حسابك');
+  app.innerHTML=`<form class="box" id="f"><label for="lo">رقم الطالب</label><input id="lo" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="2as-07" required><label for="co">الرمز السري</label><input id="co" dir="ltr" type="password" autocomplete="current-password" required><button class="btn">دخول</button><p class="msg ko" role="alert">${e(m)}</p><p class="aide" style="margin-top:18px">يعطيك الأستاذ رقمك ورمزك. نسيت الرمز؟ اطلب منه رمزا جديدا.</p><p style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">طالب جديد؟ <button type="button" class="pb" id="ins">سجل طلبك</button></p></form>`;
+  $('#ins').onclick=demande;
   $('#f').onsubmit=async v=>{v.preventDefault();const b=$('#f .btn'),out=$('#f .msg'),l=lat($('#lo').value.trim().toLowerCase()),prof=l.includes('@');
     b.disabled=true;dire(out,'');
     const{error}=await sb.auth.signInWithPassword({email:prof?l:l.replace(/\s/g,'')+DOM,password:prof?$('#co').value:lat($('#co').value).toLowerCase().replace(/[\s-]/g,'')}).catch(error=>({error}));
@@ -26,14 +27,30 @@ function entree(m=''){
   };
 }
 
+const joli=c=>c.slice(0,4)+'-'+c.slice(4);
+function demande(){
+  tete('طلب التسجيل','يراجع الأستاذ كل طلب قبل قبوله');
+  app.innerHTML=`<form class="box" id="f"><label for="nm">الاسم الكامل</label><input id="nm" autocomplete="name" maxlength="80" required><label for="cs">القسم</label><select id="cs" required><option value="">اختر قسمك</option>${opt(CL)}</select><button class="btn">أرسل الطلب</button><p class="msg ko" role="alert"></p><p style="margin-top:18px"><button type="button" class="pb" id="rt">عندي رقم ورمز</button></p></form>`;
+  $('#rt').onclick=()=>entree();
+  $('#f').onsubmit=async v=>{v.preventDefault();const b=$('#f .btn'),out=$('#f .msg'),nom=$('#nm').value.trim();
+    if(nom.length<5)return dire(out,'اكتب اسمك الكامل.','ko');
+    b.disabled=true;dire(out,'');
+    const{data:d,error}=await sb.functions.invoke('eleves',{body:{action:'demander',nom,classe:$('#cs').value}}).catch(error=>({error}));
+    if(error){console.error(error);b.disabled=false;return dire(out,error.context?.status===429?'الطلبات كثيرة الآن. حاول بعد ساعة.':RESEAU,'ko')}
+    tete('وصل طلبك','بقيت موافقة الأستاذ');$('#sortir').hidden=true;
+    app.innerHTML=`<div class="box"><div class="co" style="margin-top:0"><h3 style="margin-top:0">${e(d.nom)}</h3><p>رقمك: <code>${e(d.login)}</code></p><p>رمزك: <code>${joli(d.code)}</code></p></div><p style="margin-block:16px"><b>صوّر هذه الشاشة الآن.</b> لن يظهر الرمز مرة أخرى، وستحتاج إليه للدخول.</p><button class="btn" id="su">حفظت الرقم والرمز</button></div>`;
+    $('#su').onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:d.login+DOM,password:d.code}).catch(error=>({error}));error?entree():ouvrir()};
+  };
+}
+
 async function ouvrir(){
   try{
     const{data:{session}}=await sb.auth.getSession();if(!session)return entree();
     $('#sortir').hidden=false;const id=session.user.id;
     if((await lire(sb.from('profs').select('id').eq('id',id))).length)return prof();
-    const[moi]=await lire(sb.from('eleves').select('nom,classe,login').eq('id',id));
+    const[moi]=await lire(sb.from('eleves').select('nom,classe,login,etat').eq('id',id));
     if(!moi){await sb.auth.signOut({scope:'local'});return entree('هذا الحساب غير مسجل في أي قسم. راجع الأستاذ.')}
-    await eleve(moi);
+    await(moi.etat==='actif'?eleve:attente)(moi);
   }catch(x){console.error(x);app.innerHTML=`<p class="msg ko">${RESEAU}</p><div class="acts"><button class="btn" id="re">إعادة المحاولة</button></div>`;$('#re').onclick=ouvrir}
 }
 
@@ -44,6 +61,11 @@ async function ouvrirPdf(b,chemin){
   if(error)alert(RESEAU);else location.assign(data.signedUrl);
 }
 
+async function attente(m){
+  tete(m.nom,`قسم ${m.classe}، رقم ${m.login}`);const s=m.etat==='suspendu';
+  app.innerHTML=`<div class="box"><h2>${s?'حسابك متوقف':'طلبك ينتظر الموافقة'}</h2><p>${s?'راجع الأستاذ لإعادة تفعيله.':'بعد أن يوافق الأستاذ، ستجد هنا نتائجك وحلول قسمك.'}</p><div class="acts"><button class="btn" id="re">تحقق الآن</button><a class="pb" href="https://wa.me/22227144303?text=${encodeURIComponent(`السلام عليكم أستاذ، أنا ${m.nom} من قسم ${m.classe}، رقمي ${m.login}. أطلب تفعيل حسابي في الأكاديمية.`)}">راسل الأستاذ</a></div></div>`;
+  $('#re').onclick=ouvrir;
+}
 async function eleve(m){
   tete(m.nom,`قسم ${m.classe}، رقم ${m.login}`);
   const[dv,no,fi]=await Promise.all([lire(sb.from('devoirs').select('id,titre,trimestre').order('id')),lire(sb.from('notes').select('devoir_id,note,absent')),pdfs(m.classe)]);
@@ -67,9 +89,8 @@ async function pan(){
   try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol})[onglet](n);if(cle===classe+onglet)p.replaceChildren(n)}
   catch(x){console.error(x);p.innerHTML=`<p class="msg ko">${RESEAU}</p>`}
 }
-const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login').eq('classe',classe).order('login'));
+const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login,etat').eq('classe',classe).neq('etat','attente').order('login'));
 const appel=async corps=>{const{data,error}=await sb.functions.invoke('eleves',{body:corps});if(error)throw error;return data};
-const joli=c=>c.slice(0,4)+'-'+c.slice(4);
 function codes(z,r,cl){
   z.innerHTML=(r.faits.length?`<div class="co"><h3 style="margin-top:0">أرقام الدخول ورموزه</h3><p class="aide np">احفظها الآن. الرموز لا تظهر مرة أخرى، لكن يمكنك تغيير رمز أي طالب.</p><ul class="li">${r.faits.map(f=>`<li><span class="n">${e(f.nom)}</span><span>الرقم <code>${e(f.login)}</code></span><span>الرمز <code>${joli(f.code)}</code></span></li>`).join('')}</ul><div class="acts np"><button class="btn" data-c>نسخ القائمة</button><button class="pb" data-i>طباعة</button></div></div>`:'')+(r.rates.length?`<p class="msg ko">لم يضف: ${r.rates.map(e).join('، ')}. حاول مرة أخرى مع هذه الأسماء فقط.</p>`:'');
   if(!r.faits.length)return;
@@ -77,16 +98,19 @@ function codes(z,r,cl){
   $('[data-i]',z).onclick=()=>print();z.scrollIntoView({block:'nearest'});
 }
 async function pEleves(n){
-  const l=await listeEleves(),cl=classe;
-  n.innerHTML=`<section class="np"><h2>إضافة طلاب إلى ${cl}</h2><label for="no">الأسماء، اسم في كل سطر</label><textarea id="no"></textarea><button class="btn" id="aj">أنشئ الحسابات</button><p class="msg" role="status"></p></section><div id="cods"></div><section><h2 class="np">طلاب ${cl} (${l.length})</h2><ul class="li np">${l.map(x=>`<li data-id="${x.id}"><span class="n">${e(x.nom)}<small dir="ltr" style="text-align:right">${e(x.login)}</small></span><button class="pb" data-a="code">رمز جديد</button><button class="pb r" data-a="supprimer">حذف</button></li>`).join('')||'<li class="aide">لا يوجد طلاب بعد.</li>'}</ul></section>`;
+  const[l,at]=await Promise.all([listeEleves(),lire(sb.from('eleves').select('id,nom,login,classe').eq('etat','attente').order('cree'))]),cl=classe;
+  n.innerHTML=`${at.length?`<section class="np"><h2>طلبات تنتظر موافقتك (${at.length})</h2><ul class="li">${at.map(x=>`<li data-id="${x.id}"><span class="n">${e(x.nom)}<small>قسم ${x.classe}، <bdi>${e(x.login)}</bdi></small></span><button class="btn" data-e="actif">قبول</button><button class="pb r" data-a="supprimer">رفض</button></li>`).join('')}</ul></section>`:''}<section class="np"><h2>إضافة طلاب إلى ${cl}</h2><label for="no">الأسماء، اسم في كل سطر</label><textarea id="no"></textarea><button class="btn" id="aj">أنشئ الحسابات</button><p class="msg" role="status"></p></section><div id="cods"></div><section><h2 class="np">طلاب ${cl} (${l.length})</h2><ul class="li np">${l.map(x=>`<li data-id="${x.id}"><span class="n">${e(x.nom)}<small><bdi>${e(x.login)}</bdi>${x.etat==='suspendu'?'، متوقف':''}</small></span><button class="pb" data-e="${x.etat==='actif'?'suspendu':'actif'}">${x.etat==='actif'?'إيقاف':'تفعيل'}</button><button class="pb" data-a="code">رمز جديد</button><button class="pb r" data-a="supprimer">حذف</button></li>`).join('')||'<li class="aide">لا يوجد طلاب بعد.</li>'}</ul></section>`;
   const m=$('.msg',n),z=$('#cods',n),rafraichir=async r=>{if(classe!==cl||onglet!=='eleves')return;await pan();if(r)codes($('#cods'),r,cl)};
   $('#aj',n).onclick=async v=>{const noms=$('#no',n).value.split('\n').map(s=>s.trim()).filter(s=>s.length>1);
     if(!noms.length)return dire(m,'اكتب اسما واحدا على الأقل.','ko');if(noms.length>60)return dire(m,'الحد 60 اسما في كل مرة.','ko');
     v.target.disabled=true;dire(m,'جارٍ إنشاء الحسابات…');
     try{await rafraichir(await appel({action:'creer',classe:cl,noms}))}catch(x){console.error(x);v.target.disabled=false;dire(m,'لم تنشأ الحسابات. تحقق من الإنترنت، ثم راجع القائمة قبل إعادة المحاولة.','ko')}};
-  n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const li=b.closest('li'),x=l.find(y=>y.id===li.dataset.id),sup=b.dataset.a==='supprimer';
+  n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const li=b.closest('li'),x=[...at,...l].find(y=>y.id===li.dataset.id),sup=b.dataset.a==='supprimer';
     if(!confirm(sup?`حذف حساب ${x.nom} وكل نتائجه نهائيا؟`:`إنشاء رمز جديد لـ ${x.nom}؟ سيتوقف رمزه القديم.`))return;
     b.disabled=true;try{const r=await appel({action:b.dataset.a,id:x.id});await rafraichir(sup?null:r)}catch(y){console.error(y);b.disabled=false;alert(RESEAU)}});
+  n.querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const x=[...at,...l].find(y=>y.id===b.closest('li').dataset.id);
+    if(b.dataset.e==='suspendu'&&!confirm(`إيقاف حساب ${x.nom}؟ لن يرى شيئا حتى تفعله، وتبقى نقاطه محفوظة.`))return;
+    b.disabled=true;try{await lire(sb.from('eleves').update({etat:b.dataset.e}).eq('id',x.id));await pan()}catch(y){console.error(y);b.disabled=false;alert(RESEAU)}});
 }
 async function pNotes(n){
   const[dv,el]=await Promise.all([lire(sb.from('devoirs').select('*').eq('classe',classe).order('trimestre').order('id')),listeEleves()]),cl=classe;
