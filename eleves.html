@@ -35,10 +35,13 @@ input[type=file]{padding:9px 12px}.btn{width:auto}.box .btn{width:100%}.btn:disa
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
 .li input.nt{width:92px;min-height:44px;text-align:center;direction:ltr}.ab{display:inline-flex;align-items:center;gap:6px;margin:0;min-height:44px}.ab input{width:22px;min-height:22px;height:22px;accent-color:var(--or)}
 .co{border:2px solid var(--or);border-radius:14px;padding:16px;margin-top:18px}.co code{font:700 18px ui-monospace,Menlo,Consolas,monospace;direction:ltr;unicode-bidi:isolate}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-@media(max-width:560px){#pan .li li:has(.pb) .n{flex-basis:100%}}@media print{header,.top,.on,.np{display:none!important}.co{border:0}}
+@media(max-width:560px){#pan .li li:has(.pb) .n{flex-basis:100%}}.tab a[aria-current]{color:#fff}
+.tab{display:none}@media(max-width:700px){body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}.tab{position:fixed;inset:auto 0 0;z-index:9;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep2);color:#d6e8ec;padding-bottom:env(safe-area-inset-bottom,0px)}.tab a{display:grid;place-items:center;min-height:58px;text-decoration:none;font-size:14.5px;font-weight:500}.tab a[aria-current]{color:#fff;font-weight:700;box-shadow:inset 0 4px 0 var(--or)}}
+@media print{.tab,header,.top,.on,.np{display:none!important}.co{border:0}}
 </style></head><body>
 <header><div class="w"><a class="logo" href="./"><svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="11" fill="#f28c28"/><path d="M8 33H35M10 35V7" stroke="#0a3341" stroke-width="2.4" stroke-linecap="round"/><path d="M10 33L29 13" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="29" cy="13" r="4.6" fill="#0a3341"/></svg><span>أكاديمية الغيلاني للرياضيات</span></a><button id="sortir" type="button" hidden>خروج</button></div></header>
 <div class="top"><div class="w"><h1 id="titre">فضاء الطلاب</h1><p id="sous">سجل أو ادخل إلى حسابك</p></div></div>
 <main><div class="w" id="app"><p class="aide">جارٍ التحميل…</p></div></main>
-<script src="supabase.js?v=22"></script><script src="connexion.js?v=22"></script><script src="eleves.js?v=22"></script>
+<nav class="tab" aria-label="التنقل"><a href="./#accueil">الرئيسية</a><a href="./#classes">الأقسام</a><a href="eleves.html" aria-current="page">الطلاب</a><a href="./#cahiers">الدفاتر</a><a href="./#concours">المسابقات</a></nav>
+<script src="supabase.js?v=23"></script><script src="connexion.js?v=23"></script><script src="eleves.js?v=23"></script>
 </body></html>
