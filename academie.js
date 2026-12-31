@@ -43,6 +43,8 @@ const DOS8={"├⌐":"é","├®":"é","├¿":"è","├¬":"ê","├½":"ë","�
 const AUTO=[], par=k=>[...PDFS.filter(x=>x.k.split(' ').includes(k)),...AUTO.filter(x=>x.k.split(' ').includes(k))].map(x=>({y:'s',...x}));
 const esc=s=>s.replace(/[&<>"']/g,m=>`&#${m.charCodeAt(0)};`);
 // Concours : titre arabe
+// Bac D : 2016 = session normale, 2016-c = complémentaire ; tout fichier bac-d-AAAA.pdf ajouté s'affiche seul
+const BD=new Set([...Array.from({length:12},(_,i)=>''+(2026-i)),'2012','2011','2010','2020-c','2019-c','2018-c','2017-c','2016-c','2013-c','2012-c','2010-c']);
 const CONC={bepc:'مواضيع ابريفه',bac:'مواضيع الباكلوريا D',lmn:'مواضيع الثانوية العسكرية LMN',exc:'مواضيع الامتياز'};
 const CLE={'5C5D':'5c 5d','5CD':'5c 5d','6C6D':'6c 6d','6CD':'6c 6d',EXCELLENCE:'exc','امتياز':'exc','إمتياز':'exc','الامتياز':'exc','الإمتياز':'exc'};
 const RN=/^([1-4]AS|5C-?5D|5C-?D|5C|5D|6C-?6D|6C-?D|6C|6D|7D|BEPC|BAC|LMN|EXCELLENCE|EXC|(?:ال)?[اإ]متياز)(?![A-Z0-9])[\s._–-]*(.+?)(?:\s*\(\d+\))?\.(pdf|mp4)$/i;
@@ -56,14 +58,15 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   const vus=new Set();
   for(const f of l){
     const nom=f.split('/').pop().normalize('NFC').replace(/├./g,m=>DOS8[m]||m),m=nom.match(RN);
-    if(!m||/^(bac-d|bepc)-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom))continue;
+    const bd=nom.match(/^bac-d-(\d{4}(?:-c)?)\.pdf$/);if(bd)BD.add(bd[1]);
+    if(!m||/^bac-d-\d{4}(-c)?\.pdf$|^bepc-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom))continue;
     const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
     if(vus.has(id)||/^cahier de maths$/i.test(t)&&by(k)?.d)continue;vus.add(id);
     const u=f.replace(/^\//,'').split('/').map(encodeURIComponent).join('/');
     if(m[3].toLowerCase()==='pdf')AUTO.push({k,t,u,y:genre(m[2])});else if(by(k.split(' ')[0]))VIDEOS.push({id:'prof'+vus.size,t,ar:t,c:k.split(' '),u});
   }
   AUTO.sort((a,b)=>a.t.localeCompare(b.t,'fr',{numeric:true}));
-  if(vus.size){tous();accueilV();show()}
+  if(l.length){tous();accueilV();show()}
 }).catch(()=>{});
 
 // Téléchargements gratuits
@@ -107,7 +110,8 @@ const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('ari
   const L=par(k).sort((a,b)=>b.t.localeCompare(a.t,'fr',{numeric:true}));
   if(k==='lmn'||k==='exc'){const S=[[k==='lmn'?'مسابقة الدخول إلى الخامسة':'المسابقات',L.filter(x=>x.y!=='c'&&x.y!=='d')],['فروض وامتحانات',L.filter(x=>x.y==='c'||x.y==='d')]].filter(s=>s[1].length);
     $('#conc').innerHTML=`<h2>${CONC[k]}</h2>`+(S.length?S.map(s=>`<h3 style="margin-top:26px">${s[0]}</h3>${liste(s[1])}`).join(''):'<p>ستُضاف المواضيع هنا قريبًا.</p>');return}
-  $('#conc').innerHTML=`<h2>${k==='bac'?'مواضيع الباكلوريا D':'مواضيع ابريفه'}</h2><p>${k==='bac'?'الدورة العادية. اختر السنة.':'اختر السنة.'}</p><ul class="pd">${AN.map(y=>`<li><b>${y}</b>${k==='bac'?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}${k==='bac'?'bac-d':'bepc'}-${y}.pdf" download="${k==='bac'?'Bac D':'BEPC'} ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}`};
+  const bac=()=>[...new Set([...BD].map(x=>x.slice(0,4)))].sort().reverse().map(y=>`<li><b>${y}</b><div>${['','-c'].filter(s=>BD.has(y+s)).map(s=>{const f=`${DOS}bac-d-${y+s}.pdf`;return `<p><span>${s?'التكميلية':'العادية'}</span>${!s&&y>2016?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(f)}<a class="btn" href="${f}" download="Bac D ${y}${s?' complementaire':''} Maths.pdf">تنزيل PDF</a></p>`}).join('')}</div></li>`).join('');
+  $('#conc').innerHTML=`<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}`};
 
 // Trois rayons d'une classe
 let ray={};
@@ -171,8 +175,8 @@ if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&'serviceWorker'in na
 let venu='';
 function pdf(u){
   const f=u.split('/').pop();let n=f;try{n=decodeURIComponent(f)}catch{}
-  const x=[...PDFS,...AUTO].find(x=>(x.u||DOS+x.f)===u),m=n.match(/^cahier-(\w+)\.pdf$/),b=n.match(/^bepc-(\d+)\.pdf$/),e=document.createElement('i');e.innerHTML=x?.t||'';
-  LECTEUR.ouvre($('#v-pdf'),u,m&&ca(m[1])?'دفتر الرياضيات '+ca(m[1]).n:b?'BEPC '+b[1]:e.textContent||n.replace(/\.pdf$/i,''),'#'+(venu||(b?'concours-bepc':x?(CONC[x.k]?'concours-':'c-')+x.k.split(' ')[0]:'cahiers')));
+  const x=[...PDFS,...AUTO].find(x=>(x.u||DOS+x.f)===u),m=n.match(/^cahier-(\w+)\.pdf$/),b=n.match(/^bepc-(\d+)\.pdf$/),d=n.match(/^bac-d-(\d+)(-c)?\.pdf$/),e=document.createElement('i');e.innerHTML=x?.t||'';
+  LECTEUR.ouvre($('#v-pdf'),u,m&&ca(m[1])?'دفتر الرياضيات '+ca(m[1]).n:b?'BEPC '+b[1]:d?`Bac D ${d[1]}, session ${d[2]?'complémentaire':'normale'}`:e.textContent||n.replace(/\.pdf$/i,''),'#'+(venu||(b?'concours-bepc':d?'concours-bac':x?(CONC[x.k]?'concours-':'c-')+x.k.split(' ')[0]:'cahiers')));
 }
 
 // Navigation
