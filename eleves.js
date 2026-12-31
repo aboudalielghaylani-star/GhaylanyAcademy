@@ -1,0 +1,135 @@
+(()=>{
+const CL=['1AS','2AS','3AS','4AS','5C','5D','6C','6D','7D'],TR=['','الفصل الأول','الفصل الثاني','الفصل الثالث'],DOM='@aboudalielghaylani-star.github.io';
+const $=(s,r=document)=>r.querySelector(s),app=$('#app');
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const lat=s=>s.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+const pts=n=>String(+n).replace('.',',');
+const tete=(a,b)=>{$('#titre').textContent=a;$('#sous').textContent=b};
+const dire=(el,t,k='')=>{el.className='msg '+k;el.textContent=t};
+const RESEAU='تعذر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.';
+if(!SB_URL||!window.supabase){app.innerHTML='<p class="msg">فضاء الطلاب قيد الإعداد، وسيفتح قريبا.</p>';return}
+const sb=supabase.createClient(SB_URL,SB_CLE);
+const lire=async q=>{const{data,error}=await q;if(error)throw error;return data};
+const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+
+$('#sortir').onclick=async()=>{await sb.auth.signOut({scope:'local'});entree()};
+
+function entree(m=''){
+  $('#sortir').hidden=true;tete('فضاء الطلاب','خاص بطلاب مدارس موارد النجاح');
+  app.innerHTML=`<form class="box" id="f"><label for="lo">رقم الطالب</label><input id="lo" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="2as-07" required><label for="co">الرمز السري</label><input id="co" dir="ltr" type="password" autocomplete="current-password" required><button class="btn">دخول</button><p class="msg ko" role="alert">${e(m)}</p><p class="aide" style="margin-top:18px">يعطيك الأستاذ رقمك ورمزك. نسيت الرمز؟ اطلب منه رمزا جديدا.</p></form>`;
+  $('#f').onsubmit=async v=>{v.preventDefault();const b=$('#f .btn'),out=$('#f .msg'),l=lat($('#lo').value.trim().toLowerCase()),prof=l.includes('@');
+    b.disabled=true;dire(out,'');
+    const{error}=await sb.auth.signInWithPassword({email:prof?l:l.replace(/\s/g,'')+DOM,password:prof?$('#co').value:lat($('#co').value).toLowerCase().replace(/[\s-]/g,'')}).catch(error=>({error}));
+    b.disabled=false;
+    if(!error)return ouvrir();
+    dire(out,error.status===429?'محاولات كثيرة. انتظر بضع دقائق ثم حاول مرة أخرى.':error.status>=400&&error.status<500?'الرقم أو الرمز غير صحيح.':RESEAU,'ko');
+  };
+}
+
+async function ouvrir(){
+  try{
+    const{data:{session}}=await sb.auth.getSession();if(!session)return entree();
+    $('#sortir').hidden=false;const id=session.user.id;
+    if((await lire(sb.from('profs').select('id').eq('id',id))).length)return prof();
+    const[moi]=await lire(sb.from('eleves').select('nom,classe,login').eq('id',id));
+    if(!moi){await sb.auth.signOut({scope:'local'});return entree('هذا الحساب غير مسجل في أي قسم. راجع الأستاذ.')}
+    await eleve(moi);
+  }catch(x){console.error(x);app.innerHTML=`<p class="msg ko">${RESEAU}</p><div class="acts"><button class="btn" id="re">إعادة المحاولة</button></div>`;$('#re').onclick=ouvrir}
+}
+
+const pdfs=async c=>(await lire(sb.storage.from('solutions').list(c,{limit:200,sortBy:{column:'name',order:'asc'}}))).filter(f=>f.id);
+const nomf=n=>n.replace(/\.pdf$/i,'').replace(/_/g,' ');
+async function ouvrirPdf(b,chemin){
+  b.disabled=true;const{data,error}=await sb.storage.from('solutions').createSignedUrl(chemin,300);b.disabled=false;
+  if(error)alert(RESEAU);else location.assign(data.signedUrl);
+}
+
+async function eleve(m){
+  tete(m.nom,`قسم ${m.classe}، رقم ${m.login}`);
+  const[dv,no,fi]=await Promise.all([lire(sb.from('devoirs').select('id,titre,trimestre').order('id')),lire(sb.from('notes').select('devoir_id,note,absent')),pdfs(m.classe)]);
+  const N=new Map(no.map(n=>[n.devoir_id,n]));
+  const res=[1,2,3].map(t=>{const l=dv.filter(d=>d.trimestre===t&&N.has(d.id));return l.length?`<h3>${TR[t]}</h3><ul class="li">${l.map(d=>{const n=N.get(d.id);return`<li><span class="n"><bdi>${e(d.titre)}</bdi></span>${n.absent?'<b>غائب</b>':`<span class="pt">${pts(n.note)}<i>/20</i></span>`}</li>`}).join('')}</ul>`:''}).join('');
+  app.innerHTML=`<section><h2>نتائجي</h2>${res||'<p class="aide">لم تنشر أي نتيجة بعد.</p>'}</section><section><h2>حلول قسم ${e(m.classe)}</h2>${fi.length?`<ul class="li">${fi.map(f=>`<li><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="btn" data-f="${e(f.name)}">افتح PDF</button></li>`).join('')}</ul>`:'<p class="aide">لا توجد حلول منشورة بعد.</p>'}</section>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>ouvrirPdf(b,m.classe+'/'+b.dataset.f));
+}
+
+// ---------- Professeur ----------
+let classe='2AS',onglet='eleves';
+async function prof(){
+  tete('لوحة الأستاذ','الطلاب والنتائج والحلول');
+  app.innerHTML=`<div class="np"><label for="cl">القسم</label><select id="cl" dir="ltr">${opt(CL,classe)}</select><div class="on">${[['eleves','الطلاب'],['notes','النتائج'],['sol','الحلول']].map(([k,t])=>`<button type="button" data-o="${k}" aria-pressed="${k===onglet}">${t}</button>`).join('')}</div></div><div id="pan"></div>`;
+  $('#cl').onchange=v=>{classe=v.target.value;pan()};
+  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{onglet=b.dataset.o;app.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));pan()});
+  await pan();
+}
+async function pan(){
+  const p=$('#pan'),cle=classe+onglet;p.innerHTML='<p class="aide">جارٍ التحميل…</p>';
+  try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol})[onglet](n);if(cle===classe+onglet)p.replaceChildren(n)}
+  catch(x){console.error(x);p.innerHTML=`<p class="msg ko">${RESEAU}</p>`}
+}
+const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login').eq('classe',classe).order('login'));
+const appel=async corps=>{const{data,error}=await sb.functions.invoke('eleves',{body:corps});if(error)throw error;return data};
+const joli=c=>c.slice(0,4)+'-'+c.slice(4);
+function codes(z,r,cl){
+  z.innerHTML=(r.faits.length?`<div class="co"><h3 style="margin-top:0">أرقام الدخول ورموزه</h3><p class="aide np">احفظها الآن. الرموز لا تظهر مرة أخرى، لكن يمكنك تغيير رمز أي طالب.</p><ul class="li">${r.faits.map(f=>`<li><span class="n">${e(f.nom)}</span><span>الرقم <code>${e(f.login)}</code></span><span>الرمز <code>${joli(f.code)}</code></span></li>`).join('')}</ul><div class="acts np"><button class="btn" data-c>نسخ القائمة</button><button class="pb" data-i>طباعة</button></div></div>`:'')+(r.rates.length?`<p class="msg ko">لم يضف: ${r.rates.map(e).join('، ')}. حاول مرة أخرى مع هذه الأسماء فقط.</p>`:'');
+  if(!r.faits.length)return;
+  $('[data-c]',z).onclick=async v=>{const t=`قسم ${cl}\n${location.origin+location.pathname}\n\n`+r.faits.map(f=>`${f.nom}\nالرقم: ${f.login}\nالرمز: ${joli(f.code)}`).join('\n\n');try{await navigator.clipboard.writeText(t);v.target.textContent='تم النسخ'}catch{v.target.textContent='تعذر النسخ، استعمل الطباعة'}};
+  $('[data-i]',z).onclick=()=>print();z.scrollIntoView({block:'nearest'});
+}
+async function pEleves(n){
+  const l=await listeEleves(),cl=classe;
+  n.innerHTML=`<section class="np"><h2>إضافة طلاب إلى ${cl}</h2><label for="no">الأسماء، اسم في كل سطر</label><textarea id="no"></textarea><button class="btn" id="aj">أنشئ الحسابات</button><p class="msg" role="status"></p></section><div id="cods"></div><section><h2 class="np">طلاب ${cl} (${l.length})</h2><ul class="li np">${l.map(x=>`<li data-id="${x.id}"><span class="n">${e(x.nom)}<small dir="ltr" style="text-align:right">${e(x.login)}</small></span><button class="pb" data-a="code">رمز جديد</button><button class="pb r" data-a="supprimer">حذف</button></li>`).join('')||'<li class="aide">لا يوجد طلاب بعد.</li>'}</ul></section>`;
+  const m=$('.msg',n),z=$('#cods',n),rafraichir=async r=>{if(classe!==cl||onglet!=='eleves')return;await pan();if(r)codes($('#cods'),r,cl)};
+  $('#aj',n).onclick=async v=>{const noms=$('#no',n).value.split('\n').map(s=>s.trim()).filter(s=>s.length>1);
+    if(!noms.length)return dire(m,'اكتب اسما واحدا على الأقل.','ko');if(noms.length>60)return dire(m,'الحد 60 اسما في كل مرة.','ko');
+    v.target.disabled=true;dire(m,'جارٍ إنشاء الحسابات…');
+    try{await rafraichir(await appel({action:'creer',classe:cl,noms}))}catch(x){console.error(x);v.target.disabled=false;dire(m,'لم تنشأ الحسابات. تحقق من الإنترنت، ثم راجع القائمة قبل إعادة المحاولة.','ko')}};
+  n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const li=b.closest('li'),x=l.find(y=>y.id===li.dataset.id),sup=b.dataset.a==='supprimer';
+    if(!confirm(sup?`حذف حساب ${x.nom} وكل نتائجه نهائيا؟`:`إنشاء رمز جديد لـ ${x.nom}؟ سيتوقف رمزه القديم.`))return;
+    b.disabled=true;try{const r=await appel({action:b.dataset.a,id:x.id});await rafraichir(sup?null:r)}catch(y){console.error(y);b.disabled=false;alert(RESEAU)}});
+}
+async function pNotes(n){
+  const[dv,el]=await Promise.all([lire(sb.from('devoirs').select('*').eq('classe',classe).order('trimestre').order('id')),listeEleves()]),cl=classe;
+  n.innerHTML=`<section><h2>فرض جديد لقسم ${cl}</h2><div class="g2"><div><label for="ti">العنوان</label><input id="ti" dir="ltr" maxlength="80" placeholder="Devoir 1"></div><div><label for="tr">الفصل الدراسي</label><select id="tr">${[1,2,3].map(t=>`<option value="${t}">${TR[t]}</option>`).join('')}</select></div></div><button class="btn" id="dn">أضف الفرض</button><p class="msg" role="status"></p></section><section><h2>الفروض</h2><ul class="li">${dv.map(d=>`<li data-id="${d.id}"><span class="n"><bdi>${e(d.titre)}</bdi><small>${TR[d.trimestre]}، ${d.publie?'منشور للطلاب':'غير منشور'}</small></span><button class="pb" data-a="s">أدخل النقاط</button><button class="pb" data-a="p">${d.publie?'إخفاء':'نشر'}</button><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لا توجد فروض بعد.</li>'}</ul></section><section id="sa"></section>`;
+  const m=$('.msg',n);
+  $('#dn',n).onclick=async()=>{const titre=$('#ti',n).value.trim();if(titre.length<2)return dire(m,'اكتب عنوان الفرض.','ko');
+    try{await lire(sb.from('devoirs').insert({classe:cl,titre,trimestre:+$('#tr',n).value}));pan()}catch(x){console.error(x);dire(m,RESEAU,'ko')}};
+  n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const d=dv.find(y=>y.id==b.closest('li').dataset.id);
+    try{
+      if(b.dataset.a==='s')return await saisie(d,el);
+      if(b.dataset.a==='x'){if(!confirm(`حذف «${d.titre}» وكل نقاطه نهائيا؟`))return;await lire(sb.from('devoirs').delete().eq('id',d.id))}
+      else{if(!d.publie&&!confirm(`نشر نتائج «${d.titre}»؟ سيرى كل طالب نقطته فقط.`))return;await lire(sb.from('devoirs').update({publie:!d.publie}).eq('id',d.id))}
+      pan()}catch(x){console.error(x);alert(RESEAU)}});
+}
+async function saisie(d,el){
+  const s=$('#sa'),no=new Map((await lire(sb.from('notes').select('eleve_id,note,absent').eq('devoir_id',d.id))).map(x=>[x.eleve_id,x]));
+  s.innerHTML=`<h2>نقاط <bdi>${e(d.titre)}</bdi></h2>${el.length?`<p class="aide">النقطة على 20. اترك الخانة فارغة لمن لم تصحح ورقته بعد.</p><ul class="li">${el.map(x=>{const v=no.get(x.id);return`<li data-id="${x.id}"><span class="n">${e(x.nom)}</span><input class="nt" inputmode="decimal" aria-label="نقطة ${e(x.nom)}" value="${v&&!v.absent?pts(v.note):''}"${v?.absent?' disabled':''}><label class="ab"><input type="checkbox"${v?.absent?' checked':''}>غائب</label></li>`}).join('')}</ul><div class="acts"><button class="btn">احفظ النقاط</button></div><p class="msg" role="status"></p>`:'<p class="aide">أضف طلاب القسم أولا.</p>'}`;
+  s.scrollIntoView({behavior:'smooth'});if(!el.length)return;
+  s.querySelectorAll('[type=checkbox]').forEach(c=>c.onchange=()=>{const i=$('.nt',c.closest('li'));i.disabled=c.checked;if(c.checked)i.value=''});
+  $('.btn',s).onclick=async v=>{const m=$('.msg',s),mettre=[],oter=[];
+    for(const li of s.querySelectorAll('li')){const id=li.dataset.id,i=$('.nt',li),t=lat(i.value).trim().replace(/[,٫]/,'.'),absent=$('[type=checkbox]',li).checked;
+      if(!absent&&t===''){if(no.has(id))oter.push(id);continue}
+      if(!absent&&!(/^\d{1,2}(\.\d{1,2})?$/.test(t)&&+t<=20)){i.focus();return dire(m,`نقطة غير صحيحة: ${el.find(x=>x.id===id).nom}. اكتب عددا من 0 إلى 20.`,'ko')}
+      mettre.push({devoir_id:d.id,eleve_id:id,note:absent?null:+t,absent})}
+    v.target.disabled=true;
+    try{if(mettre.length)await lire(sb.from('notes').upsert(mettre));if(oter.length)await lire(sb.from('notes').delete().eq('devoir_id',d.id).in('eleve_id',oter));
+      no.clear();mettre.forEach(x=>no.set(x.eleve_id,x));dire(m,d.publie?'حفظت النقاط، وهي ظاهرة للطلاب.':'حفظت النقاط. لن يراها الطلاب حتى تضغط «نشر».','ok')}
+    catch(x){console.error(x);dire(m,'لم تحفظ النقاط. '+RESEAU,'ko')}
+    v.target.disabled=false};
+}
+async function pSol(n){
+  const l=await pdfs(classe),cl=classe;
+  n.innerHTML=`<section><h2>إضافة حل لقسم ${cl}</h2><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf" multiple><button class="btn" id="ev">ارفع الملف</button><p class="msg" role="status"></p></section><section><h2>حلول ${cl} (${l.length})</h2><ul class="li">${l.map(f=>`<li data-f="${e(f.name)}"><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="pb" data-a="v">افتح</button><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لا توجد حلول بعد.</li>'}</ul></section>`;
+  const m=$('.msg',n);
+  $('#ev',n).onclick=async v=>{const F=[...$('#fi',n).files];if(!F.length)return dire(m,'اختر ملفا أولا.','ko');v.target.disabled=true;
+    try{for(const f of F){dire(m,`جارٍ رفع ${f.name}…`);
+        const nom=f.name.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ()-]+/g,'_').replace(/^[_ ]+|[_ ]+$/g,'')||'Solutions '+Date.now();
+        await lire(sb.storage.from('solutions').upload(`${cl}/${nom}.pdf`,f,{contentType:'application/pdf',upsert:true}))}
+      pan()}catch(x){console.error(x);v.target.disabled=false;dire(m,'لم يرفع الملف. يجب أن يكون PDF وأقل من 50 ميغا.','ko')}};
+  n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const f=b.closest('li').dataset.f;
+    if(b.dataset.a==='v')return ouvrirPdf(b,cl+'/'+f);
+    if(!confirm(`حذف «${nomf(f)}» نهائيا؟`))return;
+    try{await lire(sb.storage.from('solutions').remove([cl+'/'+f]));pan()}catch(x){console.error(x);alert(RESEAU)}});
+}
+ouvrir();
+})();
