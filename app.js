@@ -4,6 +4,17 @@ const MAC={'\\ii':'\\mathrm{i}','\\ee':'\\mathrm{e}','\\pv':'\\,;\\,','\\RR':'\\
 const K=(t,d)=>{try{return katex.renderToString(t,{displayMode:d,throwOnError:false,macros:{...MAC}})}catch{return `<code>${t}</code>`}};
 const tx=s=>s.replace(/\$\$([\s\S]+?)\$\$/g,(_,t)=>K(t,true)).replace(/\$([^$]+)\$([.,;)]?)/g,(_,t,p)=>p&&t.length<24?`<span class="nw">${K(t,false)}${p}</span>`:K(t,false)+p);
 
+// WhatsApp : résultat, erreur, partage
+const wa=t=>'https://wa.me/22227144303?text='+encodeURIComponent('السلام عليكم أستاذ، '+t);
+const erreur=t=>`<a class="er" href="${wa('وجدت خطأ في هذا التمرين: '+t+'. الخطأ هو: ')}">بلّغ عن خطأ</a>`;
+let nom='';try{nom=localStorage.getItem('ghaylani-nom')||''}catch{}
+const envoi=(ch,cl,n)=>`<form class="env" data-m="${ch}|${cl}|${n}"><label for="nom-${cl}">أرسل نتيجتك إلى الأستاذ</label><div><input id="nom-${cl}" autocomplete="name" maxlength="60" placeholder="اسمك الكامل"><a class="btn" href="#">أرسل على واتساب</a></div></form>`;
+const lien=f=>{const [ch,cl,n]=f.dataset.m.split('|'),v=$('input',f).value.trim();$('a',f).href=v?wa(`أنا ${v}، من قسم ${cl}. نتيجتي في اختبار ${ch}: ${n}.`):'#'};
+const remplir=p=>$$('.env',p).forEach(f=>{$('input',f).value=nom;lien(f)});
+document.addEventListener('input',e=>{const f=e.target.closest('.env');if(f){nom=e.target.value;try{localStorage.setItem('ghaylani-nom',nom)}catch{}lien(f)}});
+document.addEventListener('submit',e=>{if(e.target.matches('.env')){e.preventDefault();$('a',e.target).click()}});
+document.addEventListener('click',e=>{const l=e.target.closest('.env a');if(l&&l.getAttribute('href')==='#'){e.preventDefault();$('input',l.closest('form')).focus()}});
+
 // Progression gardée sur ce téléphone
 const KEY='ghaylani-v1'; let st={qcm:0,bac:[]};
 try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
@@ -83,7 +94,7 @@ const dots=()=>`<div class="dots" aria-hidden="true">${QCM.map((_,i)=>`<i class=
 function quiz(){
   if(qi>=QCM.length){const n=res.filter(Boolean).length;if(n>st.qcm){st.qcm=n;save()}
     const rev=[...new Set(QCM.filter((_,i)=>!res[i]).map(q=>q.s))];
-    qz.innerHTML=dots()+`<h2>نتيجتك</h2><p class="sc">${n}/${QCM.length}</p><p>${n===QCM.length?'ممتاز، كل الأجوبة صحيحة. انتقل إلى تمارين الباك.':n>=7?'جيد. راجع ما أخطأت فيه، ثم انتقل إلى تمارين الباك.':'راجع الدرس أولًا، ثم أعد المحاولة.'}</p>${rev.length?`<p style="margin-top:14px">للمراجعة:</p><div class="acts" style="margin-top:8px">${rev.map(s=>`<button class="btn b2" type="button" data-r="${s}">${tx(COURS.find(c=>c.id===s).fr)}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:24px"><a class="btn" href="#complexes-bac">تمارين الباك</a><button class="btn b2" type="button" data-again>أعد الاختبار</button></div>`;return}
+    qz.innerHTML=dots()+`<h2>نتيجتك</h2><p class="sc">${n}/${QCM.length}</p><p>${n===QCM.length?'ممتاز، كل الأجوبة صحيحة. انتقل إلى تمارين الباك.':n>=7?'جيد. راجع ما أخطأت فيه، ثم انتقل إلى تمارين الباك.':'راجع الدرس أولًا، ثم أعد المحاولة.'}</p>${rev.length?`<p style="margin-top:14px">للمراجعة:</p><div class="acts" style="margin-top:8px">${rev.map(s=>`<button class="btn b2" type="button" data-r="${s}">${tx(COURS.find(c=>c.id===s).fr)}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:24px"><a class="btn" href="#complexes-bac">تمارين الباك</a><button class="btn b2" type="button" data-again>أعد الاختبار</button></div>${envoi('Nombres complexes','7D',`${n}/${QCM.length}`)}`;remplir(qz);return}
   const q=QCM[qi];
   qz.innerHTML=dots()+`<p class="n">السؤال ${qi+1} من ${QCM.length}</p><div class="q fr">${tx(q.q)}</div><div class="a">${q.a.map((a,i)=>`<button type="button" data-a="${i}">${tx(a)}</button>`).join('')}</div><div aria-live="polite" id="fb"></div>`;
 }
@@ -101,18 +112,24 @@ qz.addEventListener('click',e=>{
 $('#fq').innerHTML=[['مجموعات النقط',10],['معادلة من الدرجة الثالثة',9],['طبيعة مثلث',9],['قوى عدد مركب',9],['متوازي أضلاع',8]].map(([t,n])=>`<div><span>${t}</span><u><i style="width:${n*10}%"></i></u><b>${n}/10</b></div>`).join('');
 let yr=BAC[0].y;
 const years=()=>$('#yrs').innerHTML=BAC.map(b=>`<button type="button" data-y="${b.y}" aria-pressed="${b.y===yr}">${b.y}${st.bac.includes(b.y)?'<small>أنجزته</small>':''}</button>`).join('');
-const leaf=q=>`<div class="h"><details class="hi"><summary>Indice</summary><div class="in">${tx(INDICES[q.i])}</div></details><details><summary>Solution</summary><div class="in">${tx(q.s)}</div></details></div>`;
+const leaf=q=>`<div class="h"><details class="hi"><summary>Indice</summary><div class="in">${tx(INDICES[q.i]||q.i)}</div></details><details><summary>Solution</summary><div class="in">${tx(q.s)}</div></details></div>`;
 const pt=q=>q.p?` <span class="pt">${q.p} pt</span>`:'';
+const corps=(b,ok,ou)=>`<div class="g2"><div>${b.intro?`<p>${tx(b.intro)}</p>`:''}${b.note?`<p class="avis"><b>À noter :</b> ${tx(b.note)}</p>`:''}${b.q.map((q,i)=>`<div class="Q"><p><b class="n">${i+1}.</b>${tx(q.t)}${pt(q)}</p>${q.q?q.q.map((s,j)=>`<div class="sq"><p><b>${'abcdef'[j]})</b>${tx(s.t)}${pt(s)}</p>${leaf(s)}</div>`).join(''):leaf(q)}</div>`).join('')}<div class="done"><button class="btn" type="button" data-ok>${ok?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}</button>${erreur(ou)}</div></div><div class="fig"><details><summary>أظهر الشكل</summary>${fig(b.fig)}</details></div></div>`;
 function sujet(){
-  const b=BAC.find(x=>x.y===yr), ok=st.bac.includes(yr);
-  $('#sj').innerHTML=`<header><h2>Bac D ${b.y}, exercice ${b.ex}</h2><p class="meta">Session normale, ${b.pts}</p></header><div class="g2"><div>${b.intro?`<p>${tx(b.intro)}</p>`:''}${b.note?`<p class="avis"><b>À noter :</b> ${tx(b.note)}</p>`:''}${b.q.map((q,i)=>`<div class="Q"><p><b class="n">${i+1}.</b>${tx(q.t)}${pt(q)}</p>${q.q?q.q.map((s,j)=>`<div class="sq"><p><b>${'abcdef'[j]})</b>${tx(s.t)}${pt(s)}</p>${leaf(s)}</div>`).join(''):leaf(q)}</div>`).join('')}<div class="done"><button class="btn" type="button" data-ok>${ok?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}</button></div></div><div class="fig"><details><summary>أظهر الشكل</summary>${fig(b.fig)}</details></div></div>`;
+  const b=BAC.find(x=>x.y===yr);
+  $('#sj').innerHTML=`<header><h2>Bac D ${b.y}, exercice ${b.ex}</h2><p class="meta">Session normale, ${b.pts}</p></header>${corps(b,st.bac.includes(yr),`7D، Nombres complexes، Bac ${yr}`)}`;
 }
+// Exercices type Bac
+st.type??=[];let ty=0;
+const types=()=>$('#tys').innerHTML=TYPE.map((b,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ty}">${i+1}${st.type.includes(i)?'<small>أنجزته</small>':''}</button>`).join('');
+const type=()=>{const b=TYPE[ty];$('#tj').innerHTML=`<header><h2>Exercice ${ty+1} : ${b.n}</h2><p class="meta">${b.pts}</p></header>${corps(b,st.type.includes(ty),`7D، Nombres complexes، تمرين ${ty+1}`)}`};
+$('#tys').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){ty=+b.dataset.i;types();type();$('#tj').scrollIntoView({behavior:calm?'auto':'smooth'})}});
+$('#tj').addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){const on=!st.type.includes(ty);st.type=on?[...st.type,ty]:st.type.filter(i=>i!==ty);save();types();b.textContent=on?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}});
 $('#yrs').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){yr=+b.dataset.y;years();sujet();$('#sj').scrollIntoView({behavior:calm?'auto':'smooth'})}});
-$('#sj').addEventListener('click',e=>{if(e.target.closest('[data-ok]')){st.bac=st.bac.includes(yr)?st.bac.filter(y=>y!==yr):[...st.bac,yr];save();years();$('[data-ok]').textContent=st.bac.includes(yr)?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}});
+$('#sj').addEventListener('click',e=>{if(e.target.closest('[data-ok]')){st.bac=st.bac.includes(yr)?st.bac.filter(y=>y!==yr):[...st.bac,yr];save();years();$('#sj [data-ok]').textContent=st.bac.includes(yr)?'أنجزته، ألغِ العلامة':'أنجزت هذا التمرين'}});
 
 // Sujets complets
 const SY=SUJETS.map(s=>s.y);let sy2=SY[0];
-$('#sj-home').innerHTML=SY.map(y=>`<a href="#sujets-${y}">${y}</a>`).join('');
 function complet(){
   const s=SUJETS.find(x=>x.y===sy2);
   $('#yr2').innerHTML=SY.map(y=>`<a href="#sujets-${y}"${y===sy2?' aria-current="page"':''}>${y}</a>`).join('');
@@ -125,10 +142,10 @@ let cur='';
 function show(){
   const h=location.hash.slice(1), su=h.startsWith('sujets'), ch=h.startsWith('complexes'), t=h.split('-')[1]||'cours';
   if(su){const y=+h.split('-')[1];sy2=SY.includes(y)?y:SY[0];complet()}
-  if(ch)for(const k of['cours','qcm','bac']){$('#t-'+k).hidden=k!==t;const a=$(`[data-t=${k}]`);k===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  if(ch)for(const k of['cours','qcm','type','bac']){$('#t-'+k).hidden=k!==t;const a=$(`[data-t=${k}]`);k===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   if(cur!==h){const same=su&&cur.startsWith('sujets');cur=h;if(su||ch)same?$('#full').scrollIntoView():scrollTo(0,0)}
 }
 addEventListener('hashchange',show);
-$$('[data-plan]').forEach(plan);quiz();years();sujet();prog();show();
-window.GH={$,$$,tx,snap:()=>({qi,res,yr}),back:d=>{if(d?.res){qi=d.qi;res=d.res;yr=d.yr;quiz();years();sujet()}}};
+$$('[data-plan]').forEach(plan);quiz();years();sujet();types();type();prog();show();
+window.GH={$,$$,tx,envoi,remplir,erreur,snap:()=>({qi,res,yr}),back:d=>{if(d?.res){qi=d.qi;res=d.res;yr=d.yr;quiz();years();sujet()}}};
 }
