@@ -4,6 +4,8 @@ const DOS='', VID='';
 const PDFS=[
 {k:'3as 4as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37,f:'revision-3as-4as.pdf'},
 ...Array.from({length:7},(_,i)=>[{k:'3as',t:`الامتحان المقترح ${i+1}، 3AS`,p:1,f:`sujet-3as-${i+1}.pdf`,y:'c'},{k:'3as',t:`حل الامتحان المقترح ${i+1}، 3AS`,p:1,f:`corrige-3as-${i+1}.pdf`,y:'c'}]).flat(),
+{k:'7d',t:'سلسلة المتتاليات، 5 تمارين، 7D',p:2,f:'serie-7d-suites.pdf'},
+{k:'7d',t:'سلسلة الدوال والمستقيمات المقاربة، 5 تمارين، 7D',p:2,f:'serie-7d-asymptotes.pdf'},
 {k:'5c 5d',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
 {k:'5c 5d',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
 ];
@@ -64,7 +66,7 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
 // Téléchargements gratuits
 const lis=u=>'#pdf-'+u, lire=(u,cl='l')=>`<a class="${cl}" href="${lis(u)}">اقرأ</a>`;
 const cah=(c,cl,t)=>`<a class="${cl}" href="${DOS}cahier-${c.k}.pdf" download="Cahier de maths ${c.n}.pdf">${t}</a>`;
-const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p>2&&x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`${lire(x.u||DOS+x.f)}<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
+const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p===2?'':x.p} ${x.p===2?'صفحتان':x.p>2&&x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div>${x.web?`<a class="btn" href="${x.u}" target="_blank" rel="noopener">افتح الرابط</a>`:`${lire(x.u||DOS+x.f)}<a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a>`}</li>`).join('')}</ul>`;
 $('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a><a class="btn b2" href="${lis(DOS+'cahier-'+c.k+'.pdf')}">اقرأ</a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
 const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل. الفروض والامتحانات في صفحة كل قسم.</p>${liste([...PDFS.filter(x=>x.y!=='c'),...AUTO.filter(x=>x.y==='s'&&by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
 

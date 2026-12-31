@@ -134,4 +134,62 @@ type:[
  {t:'Résoudre $|x-2|=5$.',i:['نبحث عن الأعداد التي تبعد عن $2$ بمسافة $5$.','On cherche les nombres à la distance $5$ de $2$.'],s:'$x=2+5=7$ ou $x=2-5=-3$ : $S=\\{-3\\pv7\\}$.'},
  {t:'Résoudre $|2x+1|\\leq7$.',i:['$-7\\leq2x+1\\leq7$.','$-7\\leq2x+1\\leq7$.'],s:'$-8\\leq2x\\leq6$, donc $S=[-4\\pv3]$.'},
  {t:'Traduire $x\\in\\,]-1\\pv9[$ par une valeur absolue.',i:['احسب المركز ونصف القطر.','Calculer le centre et le rayon.'],s:'Centre $\\dfrac{-1+9}2=4$ et rayon $\\dfrac{9-(-1)}2=5$ : $|x-4|<5$.'},
- {t:'Résoudre $|x|\\geq3$.',i:['البعد عن الصفر أكبر من $3$ أو يساويها، من الجهتين.','La distance à zéro est au moins $3$, des deux côtés.'],s:'$S=\\,]-\\infty\\pv-3]\\cup[3\\pv+\\infty[$.'}]}]});
+ {t:'Résoudre $|x|\\geq3$.',i:['البعد عن الصفر أكبر من $3$ أو يساويها، من الجهتين.','La distance à zéro est au moins $3$, des deux côtés.'],s:'$S=\\,]-\\infty\\pv-3]\\cup[3\\pv+\\infty[$.'}]}]},
+
+{id:'lit3',cl:'3AS',cahier:'3as',rang:2,fr:'Calcul littéral',ar:'قسم 3AS، الفصل الثالث',arf:'Classe de 3AS, chapitre 3',simple:1,
+cours:[
+{id:'red',fr:'Réduire et ordonner',ar:'نجمع المتشابه مع المتشابه فقط: x² مع x²، وx مع x، والأعداد مع الأعداد. لا نجمع التمر مع البرتقال.',arf:'On regroupe seulement ce qui se ressemble : les x² ensemble, les x ensemble, les nombres ensemble. On n\'additionne pas des dattes et des oranges.',b:[
+ {t:'Définitions',h:'<b>Réduire</b> : écrire avec le moins de termes possible, en regroupant les termes de même nature.<br><b>Ordonner</b> : ranger les termes suivant les puissances de $x$.'},
+ {t:'Supprimer les parenthèses',h:'$a+(b-c)=a+b-c$<br>$a-(b+c)=a-b-c$<br>$a-(b-c)=a-b+c$<br>Un signe $-$ devant la parenthèse change tous les signes.'},
+ {k:1,t:'Réduire $A=5m^2+6-7m+12m^2+8m-15$ et $B=(5s+7)-(10s-2)$.',h:'$A=17m^2+m-9$.<br>$B=5s+7-10s+2=-5s+9$.'}]},
+{id:'dev',fr:'Développer',ar:'كل حد من القوس الأول يضرب كل حد من الثاني. الجدول يعطي الجداءات الأربعة، ثم نجمع الحدين في x. غيّر الأعداد وانظر.',arf:'Chaque terme de la première parenthèse multiplie chaque terme de la seconde. Le tableau donne les quatre produits, puis on réunit les deux termes en x. Change les nombres et regarde.',anim:'grille',b:[
+ {t:'Distributivité',h:'$k(a+b)=ka+kb$<br>$$(a+b)(x+y)=ax+ay+bx+by$$Développer, c\'est transformer un produit en somme ou en différence.'},
+ {k:1,t:'Développer et réduire $(2x+1)(3x-4)$.',h:'$6x^2-8x+3x-4=6x^2-5x-4$.'}]},
+{id:'ide',fr:'Identités remarquables',ar:'مربع المجموع ليس مجموع المربعين: ينقصه المستطيلان ab. حرّك a وb وانظر إلى المساحات.',arf:'Le carré d\'une somme n\'est pas la somme des carrés : il manque les deux rectangles ab. Déplace a et b et regarde les aires.',anim:'carre',b:[
+ {t:'À connaître par cœur',h:'$$(a+b)^2=a^2+2ab+b^2$$$$(a-b)^2=a^2-2ab+b^2$$$$(a+b)(a-b)=a^2-b^2$$'},
+ {k:1,t:'Développer $E=(4x-1)^2$ ; $F=(2x-3)(2x+3)$ ; $G=(2-5x)^2-3(2+5x)^2$.',h:'$E=16x^2-8x+1$<br>$F=4x^2-9$<br>$G=(4-20x+25x^2)-3(4+20x+25x^2)$<br>$G=-50x^2-80x-8$'}]},
+{id:'fac',fr:'Factoriser',ar:'العكس تمامًا: من مجموع إلى جداء. ابحث أولًا عن عامل مشترك، فإن لم تجده فابحث عن متطابقة شهيرة.',arf:'C\'est le chemin inverse : d\'une somme vers un produit. Cherche d\'abord un facteur commun, sinon une identité remarquable.',b:[
+ {t:'Méthode',h:'<b>1. Facteur commun</b> : un nombre, une lettre ou une parenthèse.<br>$14a^2-21a=7a(2a-3)$<br>$(x+3)(3x-4)+(7x-5)(x+3)=(x+3)(10x-9)$<br><b>2. Identité</b> :<br>$a^2+2ab+b^2=(a+b)^2$<br>$a^2-b^2=(a-b)(a+b)$'},
+ {k:1,t:'Factoriser $A=8x^3-2x^2+4x$ ; $B=x+1+(x+1)(3x+4)$ ; $C=49x^2-14x+1$ ; $D=x^2-4$.',h:'$A=2x(4x^2-x+2)$<br>$B=(x+1)[1+(3x+4)]=(x+1)(3x+5)$<br>$C=(7x-1)^2$<br>$D=(x-2)(x+2)$'},
+ {k:1,t:'$A=\\left(x-\\dfrac15\\right)^2-\\dfrac9{25}$. Factoriser $A$, puis résoudre $A=0$.',h:'$A=\\left(x-\\dfrac15-\\dfrac35\\right)\\left(x-\\dfrac15+\\dfrac35\\right)=\\left(x-\\dfrac45\\right)\\left(x+\\dfrac25\\right)$.<br>$A=0$ pour $x=\\dfrac45$ ou $x=-\\dfrac25$.'}]},
+{id:'tro',fr:'Avec trois termes',ar:'ثلاثة مربعات، ثم كل جداء مضاعف: ab ثم bc ثم ca.',arf:'Les trois carrés, puis chaque double produit : ab, bc et ca.',b:[
+ {t:'Carré à trois termes',h:'$$(a+b+c)^2=a^2+b^2+c^2+2ab+2bc+2ca$$'},
+ {k:1,t:'a) Développer $(x+2y-3)^2$.<br>b) $a+b+c=10$ et $a^2+b^2+c^2=38$. Calculer $ab+bc+ca$.',h:'a) $x^2+4y^2+9+4xy-12y-6x$.<br>b) $100=38+2(ab+bc+ca)$, donc $ab+bc+ca=31$.'}]}],
+qcm:[
+{s:'red',q:'$3x^2+5x-x^2+2x$ est égal à :',a:['$9x^2$','$2x^2+7x$','$2x^2+3x$'],r:1,e:'$3x^2-x^2=2x^2$ et $5x+2x=7x$.'},
+{s:'red',q:'$4a-(a-3)$ est égal à :',a:['$3a+3$','$3a-3$','$5a-3$'],r:0,e:'$4a-a+3=3a+3$.'},
+{s:'dev',q:'$(x+3)(x-2)$ est égal à :',a:['$x^2-6$','$x^2+5x-6$','$x^2+x-6$'],r:2,e:'$x^2-2x+3x-6=x^2+x-6$.'},
+{s:'ide',q:'$(3x-2)^2$ est égal à :',a:['$9x^2-12x+4$','$9x^2-4$','$9x^2-6x+4$'],r:0,e:'Le double produit est $2\\times3x\\times2=12x$.'},
+{s:'ide',q:'$(5+x)(5-x)$ est égal à :',a:['$x^2-25$','$25-x^2$','$25-10x+x^2$'],r:1,e:'$(a+b)(a-b)=a^2-b^2$ avec $a=5$ et $b=x$.'},
+{s:'ide',q:'$98\\times102$ est égal à :',a:['$9\\,604$','$10\\,004$','$9\\,996$'],r:2,e:'$(100-2)(100+2)=10\\,000-4$.'},
+{s:'fac',q:'$6x^2-9x$ est égal à :',a:['$3x(2x-9)$','$3x(2x-3)$','$3(2x^2-3)$'],r:1,e:'$6x^2=3x\\times2x$ et $9x=3x\\times3$.'},
+{s:'fac',q:'$x^2+10x+25$ est égal à :',a:['$(x+5)^2$','$(x+25)^2$','$(x+5)(x-5)$'],r:0,e:'$x^2+2\\times x\\times5+5^2$.'},
+{s:'fac',q:'$(x+1)^2-4$ est égal à :',a:['$(x+5)(x-3)$','$(x-1)^2$','$(x-1)(x+3)$'],r:2,e:'$(x+1-2)(x+1+2)=(x-1)(x+3)$.'},
+{s:'tro',q:'$a+b+c=6$ et $a^2+b^2+c^2=14$. Alors $ab+bc+ca$ est égal à :',a:['$22$','$11$','$8$'],r:1,e:'$36=14+2(ab+bc+ca)$, donc $ab+bc+ca=11$.'}],
+type:[
+{n:'Réduire, puis calculer',q:[
+ {t:'Réduire et ordonner $A=3x-(5-2x)+(x^2-4)$.',i:['علامة $-$ أمام القوس تغيّر الإشارات.','Le signe $-$ devant la parenthèse change les signes.'],s:'$A=3x-5+2x+x^2-4=x^2+5x-9$.'},
+ {t:'Développer et réduire $B=2x(x-3)-(x+1)(x-4)$.',i:['انشر الجداء الثاني داخل قوس، ثم احذف القوس.','Développer le second produit entre parenthèses, puis les supprimer.'],s:'$B=2x^2-6x-(x^2-3x-4)=x^2-3x+4$.'},
+ {t:'Calculer $B$ pour $x=\\sqrt2$.',i:['$(\\sqrt2)^2=2$.','$(\\sqrt2)^2=2$.'],s:'$B=2-3\\sqrt2+4=6-3\\sqrt2$.'}]},
+{n:'Identités remarquables',intro:'Développer et réduire.',q:[
+ {t:'$A=(2x+5)^2$',i:['الجداء المضاعف: $2\\times2x\\times5$.','Double produit : $2\\times2x\\times5$.'],s:'$A=4x^2+20x+25$.'},
+ {t:'$B=(3-4x)^2$',i:['$(4x)^2=16x^2$.','$(4x)^2=16x^2$.'],s:'$B=9-24x+16x^2$.'},
+ {t:'$C=(x+\\sqrt3)(x-\\sqrt3)$',i:['$(a+b)(a-b)=a^2-b^2$.','$(a+b)(a-b)=a^2-b^2$.'],s:'$C=x^2-3$.'},
+ {t:'$D=(x+2)^2-(x-1)^2$',i:['انشر كل مربع داخل قوس.','Développer chaque carré entre parenthèses.'],s:'$D=(x^2+4x+4)-(x^2-2x+1)=6x+3$.'}]},
+{n:'Trouver le facteur commun',intro:'Factoriser.',q:[
+ {t:'$A=15x^3-10x^2$',i:['ابحث عن عامل مشترك في الأعداد، ثم في الحروف.','Chercher un facteur commun aux nombres, puis aux lettres.'],s:'$A=5x^2\\times3x-5x^2\\times2=5x^2(3x-2)$.'},
+ {t:'$B=(2x-1)(x+4)-(2x-1)(3x+1)$',i:['العامل المشترك هو قوس كامل.','Le facteur commun est une parenthèse entière.'],s:'$B=(2x-1)[(x+4)-(3x+1)]=(2x-1)(-2x+3)$.'},
+ {t:'$C=(x-5)^2+3(x-5)$',i:['$(x-5)^2=(x-5)(x-5)$.','$(x-5)^2=(x-5)(x-5)$.'],s:'$C=(x-5)[(x-5)+3]=(x-5)(x-2)$.'}]},
+{n:'Type Brevet',intro:'On considère l\'expression $E=(3x-2)^2-(x+4)^2$.',q:[
+ {t:'Développer et réduire $E$.',i:['انشر المربعين، وانتبه لعلامة $-$ أمام الثاني.','Développer les deux carrés, attention au signe $-$ devant le second.'],s:'$E=(9x^2-12x+4)-(x^2+8x+16)=8x^2-20x-12$.'},
+ {t:'Factoriser $E$.',i:['$a^2-b^2$ مع $a=3x-2$ و$b=x+4$.','$a^2-b^2$ avec $a=3x-2$ et $b=x+4$.'],s:'$E=[(3x-2)-(x+4)][(3x-2)+(x+4)]=(2x-6)(4x+2)=4(x-3)(2x+1)$.'},
+ {t:'Résoudre l\'équation $E=0$.',i:['استعمل الصيغة المفككة.','Utiliser la forme factorisée.'],s:'$x-3=0$ ou $2x+1=0$ : $S=\\left\\{-\\dfrac12\\pv3\\right\\}$.'},
+ {t:'Calculer $E$ pour $x=0$ avec les deux formes. Que remarque-t-on ?',i:['هذه طريقة سريعة للتحقق.','C\'est une vérification rapide.'],s:'$8\\times0-20\\times0-12=-12$ et $4\\times(-3)\\times1=-12$. Les deux formes donnent le même résultat : c\'est un bon contrôle.'}]},
+{n:'Calcul mental et preuve',q:[
+ {t:'Calculer sans calculatrice $1\\,002^2$.',i:['$1\\,002=1\\,000+2$.','$1\\,002=1\\,000+2$.'],s:'$1\\,000\\,000+4\\,000+4=1\\,004\\,004$.'},
+ {t:'Calculer $2\\,027^2-2\\,026^2$.',i:['$a^2-b^2=(a-b)(a+b)$.','$a^2-b^2=(a-b)(a+b)$.'],s:'$(2\\,027-2\\,026)(2\\,027+2\\,026)=4\\,053$.'},
+ {t:'Montrer que la différence des carrés de deux entiers consécutifs est un nombre impair.',i:['سمّ العددين $n$ و$n+1$.','Appeler ces entiers $n$ et $n+1$.'],s:'$(n+1)^2-n^2=2n+1$, qui est impair.'}]},
+{n:'Le carton',intro:'Un pavé droit a pour dimensions $a$, $b$ et $c$, en dm. La somme de ses $12$ arêtes est $36$ dm et son aire totale est $52$ dm².',q:[
+ {t:'Montrer que $a+b+c=9$ et $ab+bc+ca=26$.',i:['كل بُعد يتكرر في $4$ أحرف، وكل وجه يتكرر مرتين.','Chaque dimension apparaît sur $4$ arêtes, chaque face est en double.'],s:'$4(a+b+c)=36$ et $2(ab+bc+ca)=52$.'},
+ {t:'Calculer $a^2+b^2+c^2$.',i:['انشر $(a+b+c)^2$.','Développer $(a+b+c)^2$.'],s:'$9^2=a^2+b^2+c^2+2\\times26$, donc $a^2+b^2+c^2=81-52=29$.'},
+ {t:'La diagonale du pavé mesure $\\sqrt{a^2+b^2+c^2}$. Un bâton de $5{,}5$ dm peut-il entrer dans le carton ?',i:['قارن $\\sqrt{29}$ و$5{,}5$ بالمربعين.','Comparer $\\sqrt{29}$ et $5{,}5$ par leurs carrés.'],s:'$5{,}5^2=30{,}25>29$, donc $5{,}5>\\sqrt{29}$ : le bâton est trop long.'}]}]});

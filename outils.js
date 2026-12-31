@@ -69,5 +69,28 @@ function intervalles(el){
     $('input',el).value=c;$$('[data-m]',el).forEach((q,k)=>q.setAttribute('aria-pressed',k===m))};
   el.addEventListener('input',e=>{c=+e.target.value;draw()});el.addEventListener('click',e=>{const q=e.target.closest('[data-m]');if(q){m=+q.dataset.m;draw()}});draw();
 }
-return{euclide,binaire,ensembles,racine,distance,distance0:el=>distance(el,0,1),intervalles};
+// Aires dans (a + b)²
+function carre(el){
+  let a=5,b=2;
+  el.innerHTML=`<svg viewBox="0 0 ${W} 250" role="img" aria-label="مساحات المربع"></svg><div class="res fr" aria-live="polite"></div><label class="u0"><span>a</span><input data-a type="range" min="1" max="9" step="1"></label><label class="u0"><span>b</span><input data-b type="range" min="1" max="9" step="1"></label><div class="say"></div>`;
+  const draw=()=>{const u=196/(a+b),x=118,y=34,A=a*u,B=b*u,f=Math.min(20,Math.max(12,Math.min(A,B)*.55)),R=(X,Y,L,H,c,t)=>`<rect x="${X}" y="${Y}" width="${L}" height="${H}" fill="${c}" stroke="#0a3341" stroke-width="2"/><text x="${X+L/2}" y="${Y+H/2+f*.35}" font-size="${f}" font-weight="700" text-anchor="middle" fill="#0a3341">${t}</text>`;
+    $('svg',el).innerHTML=R(x,y,A,A,'#7fd4e6','a²')+R(x+A,y,B,A,'#f28c28','ab')+R(x,y+A,A,B,'#f28c28','ab')+R(x+A,y+A,B,B,'#ffd166','b²')+`<g fill="#fff" font-size="17" text-anchor="middle"><text x="${x+A/2}" y="24">a = ${a}</text><text x="${x+A+B/2}" y="24">${b/(a+b)>.2?'b = '+b:'b'}</text><text x="${x-14}" y="${y+A/2+6}">a</text><text x="${x-14}" y="${y+A+B/2+6}">b</text></g>`;
+    $('.res',el).innerHTML=`<span>(${a} + ${b})² = ${a*a} + 2 × ${a*b} + ${b*b}</span><b>(a + b)² = ${(a+b)**2}</b><span>a² + b² = ${a*a+b*b}</span>`;
+    $('.say',el).textContent=`الفرق بينهما ${2*a*b}: هو مساحة المستطيلين البرتقاليين.`;$('[data-a]',el).value=a;$('[data-b]',el).value=b};
+  el.addEventListener('input',e=>{'a'in e.target.dataset?a=+e.target.value:b=+e.target.value;draw()});draw();
+}
+
+// Double distributivité : (px + q)(rx + s)
+function grille(el){
+  const v=[2,3,1,-5];
+  const mo=(c,l)=>c===0?'0':l?(c===1?'':c===-1?'−':n2(c))+l:n2(c),pl=(c,l)=>c===0?'':(c<0?' − ':' + ')+(Math.abs(c)===1&&l?'':Math.abs(c))+l,bi=(p,q)=>`(${mo(p,'x')}${pl(q,'')})`;
+  el.innerHTML=`<div class="qn"></div><table class="gr fr"></table><div class="res fr" aria-live="polite"></div><div class="pas fr">${['p','q','r','s'].map((_,i)=>`<div><button type="button" data-d="${i}" aria-label="−">−</button><b></b><button type="button" data-u="${i}" aria-label="+">+</button></div>`).join('')}</div>`;
+  const draw=()=>{const [p,q,r,s]=v,x2=p*r,x1=p*s+q*r,c=q*s;
+    $('.qn',el).innerHTML=`<span class="fr">${bi(p,q)}${bi(r,s)}</span>`;
+    $('.gr',el).innerHTML=`<tr><th>×</th><th>${mo(r,'x')}</th><th>${n2(s)}</th></tr><tr><th>${mo(p,'x')}</th><td class="c1">${mo(x2,'x²')}</td><td class="c2">${mo(p*s,'x')}</td></tr><tr><th>${n2(q)}</th><td class="c2">${mo(q*r,'x')}</td><td class="c3">${n2(c)}</td></tr>`;
+    $('.res',el).innerHTML=`<span>${mo(x2,'x²')}${pl(p*s,'x')}${pl(q*r,'x')}${pl(c,'')}</span><b>= ${mo(x2,'x²')}${pl(x1,'x')}${pl(c,'')}</b>`;
+    $$('.pas b',el).forEach((b,i)=>b.textContent=i%2?n2(v[i]):mo(v[i],'x'))};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-d],[data-u]');if(!b)return;const u='u'in b.dataset,i=+(u?b.dataset.u:b.dataset.d);let k=v[i]+(u?1:-1);if(k===0)k=u?1:-1;v[i]=Math.max(-9,Math.min(9,k));draw()});draw();
+}
+return{carre,grille,euclide,binaire,ensembles,racine,distance,distance0:el=>distance(el,0,1),intervalles};
 })();

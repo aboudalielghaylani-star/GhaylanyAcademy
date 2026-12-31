@@ -116,4 +116,116 @@ type:[
 {n:'Valeur absolue',q:[
  {t:'Écrire sans barres $|1-\\sqrt2|$ et $|-7|$.',i:['هل $1-\\sqrt2$ موجب أم سالب؟','$1-\\sqrt2$ est-il positif ou négatif ?'],s:'$1-\\sqrt2<0$, donc $|1-\\sqrt2|=\\sqrt2-1$. $|-7|=7$.'},
  {t:'Résoudre $|x|=5$ et $|x|=-2$.',i:['هل يمكن أن تكون المسافة سالبة؟','Une distance peut-elle être négative ?'],s:'$|x|=5$ : $S=\\{-5\\pv5\\}$. $|x|=-2$ : $S=\\varnothing$.'},
- {t:'Résoudre $|x|\\leq2$ et $|x|\\geq3$.',i:['ارسم المستقيم المدرج وابدأ من الصفر.','Dessiner la droite graduée et partir de zéro.'],s:'$|x|\\leq2$ : $S=[-2\\pv2]$.<br>$|x|\\geq3$ : $S=\\,]-\\infty\\pv-3]\\cup[3\\pv+\\infty[$.'}]}]});
+ {t:'Résoudre $|x|\\leq2$ et $|x|\\geq3$.',i:['ارسم المستقيم المدرج وابدأ من الصفر.','Dessiner la droite graduée et partir de zéro.'],s:'$|x|\\leq2$ : $S=[-2\\pv2]$.<br>$|x|\\geq3$ : $S=\\,]-\\infty\\pv-3]\\cup[3\\pv+\\infty[$.'}]}]},
+
+{id:'rac4',cl:'4AS',cahier:'4as',rang:2,fr:'Racines carrées',ar:'قسم 4AS، الفصل الثالث',arf:'Classe de 4AS, chapitre 3',simple:1,
+cours:[
+{id:'def',fr:'Notion de racine carrée',ar:'مربع مساحته a: كم طول ضلعه؟ الجواب هو الجذر التربيعي، وهو موجب دائمًا لأنه طول.',arf:'Un carré a pour aire a : combien mesure son côté ? La réponse est la racine carrée, toujours positive puisque c\'est une longueur.',b:[
+ {t:'Définition',h:'Pour $a\\geq0$, $\\sqrt a$ est le réel <b>positif</b> dont le carré est $a$.<br>$(\\sqrt a)^2=a$.<br>Si $a<0$, $\\sqrt a$ n\'a pas de sens.<br>Pour tout réel $a$ : $\\sqrt{a^2}=|a|$.'},
+ {k:1,t:'Calculer $\\sqrt{144}$ ; $\\sqrt{0{,}49}$ ; $\\sqrt{(-6)^2}$ ; $\\sqrt{(\\sqrt2-2)^2}$.',h:'$12$ ; $0{,}7$ ; $|-6|=6$.<br>$|\\sqrt2-2|=2-\\sqrt2$, car $\\sqrt2<2$.'}]},
+{id:'equ',fr:'Équation $x^2=a$',ar:'عددان لهما المربع نفسه: العدد ومقابله. لا تنسَ الحل السالب. ولا يوجد عدد مربعه سالب.',arf:'Deux nombres ont le même carré : un nombre et son opposé. N\'oublie pas la solution négative. Aucun nombre n\'a un carré négatif.',b:[
+ {t:'Trois cas',h:'$a<0$ : aucune solution.<br>$a=0$ : une solution, $0$.<br>$a>0$ : deux solutions, $\\sqrt a$ et $-\\sqrt a$.'},
+ {k:1,t:'Résoudre $x^2=7$ ; $x^2=-3$ ; $x^2=81$.',h:'$S=\\{-\\sqrt7\\pv\\sqrt7\\}$<br>$S=\\varnothing$<br>$S=\\{-9\\pv9\\}$'}]},
+{id:'com',fr:'Comparer',ar:'لمقارنة عددين موجبين فيهما جذور، قارن مربعيهما: تختفي الجذور.',arf:'Pour comparer deux nombres positifs avec des racines, compare leurs carrés : les racines disparaissent.',b:[
+ {t:'Comparer par les carrés',h:'Si $a\\geq0$ et $b\\geq0$ : $a<b$ équivaut à $a^2<b^2$.'},
+ {k:1,t:'Comparer $3\\sqrt5$ et $2\\sqrt{11}$.',h:'$(3\\sqrt5)^2=45$ et $(2\\sqrt{11})^2=44$. $45>44$, donc $3\\sqrt5>2\\sqrt{11}$.'}]},
+{id:'pro',fr:'Produit et quotient',ar:'الجذر يحب الضرب والقسمة، لكنه لا يحب الجمع ولا الطرح: لا يمكن أن نفصل جذر مجموع.',arf:'La racine aime les produits et les quotients, mais pas les sommes ni les différences : on ne sépare jamais la racine d\'une somme.',b:[
+ {t:'Règles',h:'Pour $x\\geq0$ et $y>0$ :$$\\sqrt{xy}=\\sqrt x\\sqrt y\\qquad\\sqrt{\\frac xy}=\\frac{\\sqrt x}{\\sqrt y}$$<b>Attention</b> : $\\sqrt{9+16}=5$, mais $\\sqrt9+\\sqrt{16}=7$.'},
+ {k:1,t:'Calculer $\\sqrt2\\times\\sqrt{18}$ et $\\sqrt{\\dfrac{25}{49}}$.',h:'$\\sqrt{36}=6$ et $\\dfrac57$.'}]},
+{id:'sim',fr:'Écrire sous la forme $b\\sqrt c$',ar:'ابحث داخل العدد عن أكبر مربع كامل: 4، 9، 16، 25، 36… ثم أخرج جذره. اختر عددًا وانظر.',arf:'Cherche dans le nombre le plus grand carré parfait : 4, 9, 16, 25, 36… puis sors sa racine. Choisis un nombre et regarde.',anim:'racine',b:[
+ {t:'Méthode',h:'Si $a=b^2c$ avec $b\\geq0$ : $\\sqrt a=b\\sqrt c$.<br>$\\sqrt{a^{2n}}=a^n$ et $\\sqrt{a^{2n+1}}=a^n\\sqrt a$, pour $a\\geq0$.'},
+ {k:1,t:'Simplifier $\\sqrt{72}$, $A=\\sqrt{50}-2\\sqrt8+\\sqrt{18}$ et $\\sqrt{2^7}$.',h:'$\\sqrt{72}=\\sqrt{36\\times2}=6\\sqrt2$<br>$A=5\\sqrt2-4\\sqrt2+3\\sqrt2=4\\sqrt2$<br>$\\sqrt{2^7}=2^3\\sqrt2=8\\sqrt2$'}]},
+{id:'den',fr:'Dénominateur sans racine',ar:'لا نترك جذرًا في المقام. نضرب البسط والمقام في العدد نفسه: الجذر إذا كان وحده، أو المرافق إذا كان معه جمع أو طرح.',arf:'On ne laisse pas de racine en bas. On multiplie en haut et en bas par le même nombre : la racine si elle est seule, l\'expression conjuguée s\'il y a une somme ou une différence.',b:[
+ {t:'Méthode',h:'Dénominateur $\\sqrt b$ : multiplier par $\\sqrt b$.<br>Dénominateur $\\sqrt a-\\sqrt b$ : multiplier par $\\sqrt a+\\sqrt b$, et inversement.'},
+ {k:1,t:'Écrire sans racine au dénominateur $\\dfrac6{\\sqrt3}$ et $\\dfrac4{\\sqrt5-1}$.',h:'$\\dfrac{6\\sqrt3}3=2\\sqrt3$<br>$\\dfrac{4(\\sqrt5+1)}{(\\sqrt5-1)(\\sqrt5+1)}=\\dfrac{4(\\sqrt5+1)}4=\\sqrt5+1$'}]}],
+qcm:[
+{s:'def',q:'$\\sqrt{0{,}64}$ est égal à :',a:['$0{,}8$','$0{,}08$','$0{,}32$'],r:0,e:'$0{,}8\\times0{,}8=0{,}64$.'},
+{s:'def',q:'$\\sqrt{(-9)^2}$ est égal à :',a:['$-9$','$81$','$9$'],r:2,e:'$\\sqrt{(-9)^2}=|-9|=9$.'},
+{s:'def',q:'$\\sqrt{(1-\\sqrt3)^2}$ est égal à :',a:['$1-\\sqrt3$','$\\sqrt3-1$','$2$'],r:1,e:'$1-\\sqrt3$ est négatif : sa valeur absolue est $\\sqrt3-1$.'},
+{s:'equ',q:'Les solutions de $x^2=16$ sont :',a:['$4$ et $-4$','$4$ seulement','$8$ et $-8$'],r:0,e:'$4^2=16$ et $(-4)^2=16$.'},
+{s:'equ',q:'L\'équation $x^2=-5$ a pour solution :',a:['$\\sqrt5$ et $-\\sqrt5$','$-\\sqrt5$','aucun réel'],r:2,e:'Un carré n\'est jamais négatif.'},
+{s:'com',q:'Comparer $2\\sqrt7$ et $5$ :',a:['$2\\sqrt7<5$','$2\\sqrt7>5$','$2\\sqrt7=5$'],r:1,e:'$(2\\sqrt7)^2=28$ et $5^2=25$.'},
+{s:'pro',q:'$\\sqrt3\\times\\sqrt{12}$ est égal à :',a:['$6$','$\\sqrt{15}$','$36$'],r:0,e:'$\\sqrt{3\\times12}=\\sqrt{36}=6$.'},
+{s:'pro',q:'$\\sqrt{36+64}$ est égal à :',a:['$14$','$100$','$10$'],r:2,e:'On additionne d\'abord : $\\sqrt{100}=10$.'},
+{s:'sim',q:'$\\sqrt{45}$ est égal à :',a:['$5\\sqrt3$','$3\\sqrt5$','$9\\sqrt5$'],r:1,e:'$45=9\\times5$, donc $\\sqrt{45}=3\\sqrt5$.'},
+{s:'den',q:'$\\dfrac{10}{\\sqrt5}$ est égal à :',a:['$2\\sqrt5$','$\\sqrt2$','$10\\sqrt5$'],r:0,e:'$\\frac{10\\sqrt5}5=2\\sqrt5$.'}],
+type:[
+{n:'Calculer directement',q:[
+ {t:'$\\sqrt{225}$, $\\sqrt{\\dfrac49}$ et $\\sqrt{1{,}21}$',i:['ابحث عن العدد الموجب الذي مربعه يساوي كل واحد.','Chercher le nombre positif dont le carré est donné.'],s:'$15$ ; $\\dfrac23$ ; $1{,}1$.'},
+ {t:'$\\sqrt{(-4)^2}$ et $\\sqrt{(\\sqrt5-3)^2}$',i:['$\\sqrt{a^2}=|a|$. هل $\\sqrt5-3$ موجب؟','$\\sqrt{a^2}=|a|$. $\\sqrt5-3$ est-il positif ?'],s:'$|-4|=4$. $\\sqrt5<3$, donc $|\\sqrt5-3|=3-\\sqrt5$.'},
+ {t:'$\\sqrt{5^4}$ et $\\sqrt{3^5}$',i:['$3^5=3^4\\times3$.','$3^5=3^4\\times3$.'],s:'$5^2=25$ et $3^2\\sqrt3=9\\sqrt3$.'}]},
+{n:'Réduire une somme',q:[
+ {t:'Écrire $A=\\sqrt{75}-\\sqrt{12}+2\\sqrt{27}$ sous la forme $a\\sqrt3$.',i:['$75=25\\times3$، $12=4\\times3$، $27=9\\times3$.','$75=25\\times3$, $12=4\\times3$, $27=9\\times3$.'],s:'$A=5\\sqrt3-2\\sqrt3+6\\sqrt3=9\\sqrt3$.'},
+ {t:'Écrire $B=\\sqrt{200}+\\sqrt{32}-3\\sqrt{50}$ sous la forme $a\\sqrt2$.',i:['$200=100\\times2$، $32=16\\times2$، $50=25\\times2$.','$200=100\\times2$, $32=16\\times2$, $50=25\\times2$.'],s:'$B=10\\sqrt2+4\\sqrt2-15\\sqrt2=-\\sqrt2$.'},
+ {t:'Calculer $C=\\dfrac{\\sqrt{20}\\times\\sqrt5}{\\sqrt4}$.',i:['اجمع البسط تحت جذر واحد.','Réunir le numérateur sous une seule racine.'],s:'$C=\\dfrac{\\sqrt{100}}2=5$.'}]},
+{n:'Développer avec des racines',q:[
+ {t:'$A=(\\sqrt6+\\sqrt2)^2$',i:['الجداء المضاعف $2\\sqrt{12}$، ثم بسّطه.','Double produit $2\\sqrt{12}$, à simplifier.'],s:'$A=6+2\\sqrt{12}+2=8+4\\sqrt3$.'},
+ {t:'$B=(3-\\sqrt5)(3+\\sqrt5)$',i:['$(a-b)(a+b)=a^2-b^2$.','$(a-b)(a+b)=a^2-b^2$.'],s:'$B=9-5=4$.'},
+ {t:'$C=(2\\sqrt2+1)(\\sqrt2-3)$',i:['$2\\sqrt2\\times\\sqrt2=4$.','$2\\sqrt2\\times\\sqrt2=4$.'],s:'$C=4-6\\sqrt2+\\sqrt2-3=1-5\\sqrt2$.'}]},
+{n:'Comparer et ranger',q:[
+ {t:'Comparer $4\\sqrt3$ et $3\\sqrt5$.',i:['احسب المربعين.','Calculer les carrés.'],s:'$48>45$, donc $4\\sqrt3>3\\sqrt5$.'},
+ {t:'Comparer $7$ et $5\\sqrt2$.',i:['$7^2=49$.','$7^2=49$.'],s:'$49<50$, donc $7<5\\sqrt2$.'},
+ {t:'Ranger dans l\'ordre croissant $2\\sqrt5$, $3\\sqrt2$ et $\\sqrt{19}$.',i:['اكتب المربعات الثلاثة ورتبها.','Écrire les trois carrés et les ranger.'],s:'Carrés : $20$, $18$ et $19$. Donc $3\\sqrt2<\\sqrt{19}<2\\sqrt5$.'}]},
+{n:'Dénominateurs',q:[
+ {t:'Simplifier $\\dfrac{15}{\\sqrt5}$.',i:['اضرب في $\\sqrt5$.','Multiplier par $\\sqrt5$.'],s:'$\\dfrac{15\\sqrt5}5=3\\sqrt5$.'},
+ {t:'Écrire sans racine au dénominateur $\\dfrac2{3-\\sqrt7}$.',i:['المرافق هو $3+\\sqrt7$.','L\'expression conjuguée est $3+\\sqrt7$.'],s:'$\\dfrac{2(3+\\sqrt7)}{9-7}=3+\\sqrt7$.'},
+ {t:'Montrer que $\\dfrac1{\\sqrt2-1}-\\sqrt2$ est un entier.',i:['بسّط الكسر أولًا.','Simplifier d\'abord la fraction.'],s:'$\\dfrac1{\\sqrt2-1}=\\dfrac{\\sqrt2+1}{2-1}=\\sqrt2+1$, donc le résultat est $1$.'}]},
+{n:'Le jardin carré',intro:'Un jardin carré a une aire de $48$ m².',q:[
+ {t:'Donner la longueur exacte de son côté, sous la forme $a\\sqrt b$.',i:['$x^2=48$ و$x>0$.','$x^2=48$ et $x>0$.'],s:'$x=\\sqrt{48}=\\sqrt{16\\times3}=4\\sqrt3$ m.'},
+ {t:'Calculer son périmètre, puis l\'arrondi au dixième.',i:['$\\sqrt3\\approx1{,}732$.','$\\sqrt3\\approx1{,}732$.'],s:'$4\\times4\\sqrt3=16\\sqrt3\\approx27{,}7$ m.'},
+ {t:'Calculer la longueur exacte de sa diagonale.',i:['Pythagore: $d^2=48+48$.','Pythagore : $d^2=48+48$.'],s:'$d^2=96$, donc $d=\\sqrt{16\\times6}=4\\sqrt6$ m.'}]}]},
+
+{id:'lit4',cl:'4AS',cahier:'4as',rang:3,fr:'Calcul littéral',ar:'قسم 4AS، الفصل الرابع',arf:'Classe de 4AS, chapitre 4',simple:1,
+cours:[
+{id:'red',fr:'Réduire une expression',ar:'الحرف مكان لعدد لا نعرفه بعد. نجمع المتشابه فقط: x² مع x²، وx مع x، والأعداد مع الأعداد.',arf:'Une lettre tient la place d\'un nombre qu\'on ne connaît pas encore. On regroupe seulement ce qui se ressemble : les x², les x, les nombres.',b:[
+ {t:'Méthode',h:'On regroupe les termes de même nature, puis on les range suivant les puissances de $x$.<br>$1\\times x=x$ ; $(-1)\\times x=-x$.'},
+ {t:'Supprimer les parenthèses',h:'$a+(b-c)=a+b-c$<br>$a-(b-c)=a-b+c$<br>Après un signe $-$, on change tous les signes de la parenthèse.'},
+ {k:1,t:'Réduire $A=4-3x+7x^2+8x-9-2x^2$ et $B=4x-(2x-7)+(3-x)$.',h:'$A=5x^2+5x-5$<br>$B=4x-2x+7+3-x=x+10$'}]},
+{id:'dev',fr:'Développer',ar:'كل حد من القوس الأول يضرب كل حد من الثاني: أربع خانات في الجدول، ثم نجمع الحدين في x. غيّر الأعداد وانظر.',arf:'Chaque terme de la première parenthèse multiplie chaque terme de la seconde : quatre cases dans le tableau, puis on réunit les deux termes en x. Change les nombres et regarde.',anim:'grille',b:[
+ {t:'Distributivité',h:'$k(a+b)=ka+kb$<br>$$(a+b)(x+y)=ax+ay+bx+by$$'},
+ {k:1,t:'Développer et réduire $C=(2x+3)(x-5)$.',h:'$C=2x^2-10x+3x-15=2x^2-7x-15$.'}]},
+{id:'ide',fr:'Identités remarquables',ar:'مربع المجموع ليس مجموع المربعين: ينقصه المستطيلان ab. حرّك a وb وانظر إلى المساحات.',arf:'Le carré d\'une somme n\'est pas la somme des carrés : il manque les deux rectangles ab. Déplace a et b et regarde les aires.',anim:'carre',b:[
+ {t:'À connaître par cœur',h:'$$(a+b)^2=a^2+2ab+b^2$$$$(a-b)^2=a^2-2ab+b^2$$$$(a+b)(a-b)=a^2-b^2$$'},
+ {k:1,t:'Développer $(3x+2)^2$ ; $(2x-5)^2$ ; $(x+6)(x-6)$, puis calculer $103^2$ sans calculatrice.',h:'$9x^2+12x+4$<br>$4x^2-20x+25$<br>$x^2-36$<br>$103^2=(100+3)^2=10\\,000+600+9=10\\,609$'}]},
+{id:'fac',fr:'Factoriser avec un facteur commun',ar:'نبحث عن عدد أو حرف أو قوس يتكرر في كل الحدود، ونخرجه أمام القوس.',arf:'On cherche un nombre, une lettre ou une parenthèse présent dans tous les termes, et on le met devant.',b:[
+ {t:'Méthode',h:'$$ax+ay=a(x+y)$$Factoriser, c\'est transformer une somme ou une différence en produit.'},
+ {k:1,t:'Factoriser $D=12x+18$ ; $E=15x^2-10x$ ; $F=(x+4)(2x-1)+(x+4)(x-3)$ ; $G=(x-1)^2-(x-1)$.',h:'$D=6(2x+3)$<br>$E=5x(3x-2)$<br>$F=(x+4)(3x-4)$<br>$G=(x-1)[(x-1)-1]=(x-1)(x-2)$'}]},
+{id:'fid',fr:'Factoriser avec une identité',ar:'لا يوجد عامل مشترك؟ ابحث عن مربعين. فرق مربعين يعطي قوسين، وثلاثة حدود قد تكون مربعًا كاملًا.',arf:'Pas de facteur commun ? Cherche des carrés. Une différence de deux carrés donne deux parenthèses, et trois termes cachent parfois un carré.',b:[
+ {t:'Règles',h:'$a^2+2ab+b^2=(a+b)^2$<br>$a^2-2ab+b^2=(a-b)^2$<br>$a^2-b^2=(a+b)(a-b)$'},
+ {k:1,t:'Factoriser $9x^2+30x+25$ ; $x^2-14x+49$ ; $16x^2-81$ ; $(x+2)^2-9$.',h:'$(3x+5)^2$<br>$(x-7)^2$<br>$(4x+9)(4x-9)$<br>$(x+2+3)(x+2-3)=(x+5)(x-1)$'}]}],
+qcm:[
+{s:'red',q:'$5x-3+2x+7$ est égal à :',a:['$7x+4$','$11x$','$7x+10$'],r:0,e:'$5x+2x=7x$ et $-3+7=4$. On ne peut pas ajouter $7x$ et $4$.'},
+{s:'red',q:'$3x-(x-4)$ est égal à :',a:['$2x-4$','$4x-4$','$2x+4$'],r:2,e:'$3x-x+4=2x+4$.'},
+{s:'dev',q:'$3(2x-5)$ est égal à :',a:['$6x-5$','$6x-15$','$5x-8$'],r:1,e:'Le $3$ multiplie les deux termes.'},
+{s:'dev',q:'$(x+2)(x+3)$ est égal à :',a:['$x^2+5x+6$','$x^2+6$','$x^2+5x+5$'],r:0,e:'$x^2+3x+2x+6$.'},
+{s:'ide',q:'$(x+4)^2$ est égal à :',a:['$x^2+16$','$x^2+4x+16$','$x^2+8x+16$'],r:2,e:'Il ne faut pas oublier le double produit $2\\times x\\times4=8x$.'},
+{s:'ide',q:'$(x-7)(x+7)$ est égal à :',a:['$x^2-14x+49$','$x^2-49$','$x^2+49$'],r:1,e:'$(a-b)(a+b)=a^2-b^2$.'},
+{s:'fac',q:'$8x+12$ est égal à :',a:['$4(2x+3)$','$4(2x+12)$','$8(x+4)$'],r:0,e:'$8x=4\\times2x$ et $12=4\\times3$.'},
+{s:'fac',q:'$7x^2-x$ est égal à :',a:['$7x(x-1)$','$6x$','$x(7x-1)$'],r:2,e:'$x=x\\times1$ : il reste $1$ dans la parenthèse.'},
+{s:'fid',q:'$x^2-25$ est égal à :',a:['$(x-5)^2$','$(x-5)(x+5)$','$(x-25)(x+1)$'],r:1,e:'Différence de deux carrés : $x^2-5^2$.'},
+{s:'fid',q:'$x^2-6x+9$ est égal à :',a:['$(x-3)^2$','$(x+3)^2$','$(x-3)(x+3)$'],r:0,e:'$x^2-2\\times x\\times3+3^2$.'}],
+type:[
+{n:'Réduire, puis calculer',q:[
+ {t:'Réduire et ordonner $A=2x^2-5x+3-x^2+9x-8$.',i:['ضع خطًا تحت الحدود المتشابهة بلون واحد.','Souligner les termes de même nature d\'une même couleur.'],s:'$A=x^2+4x-5$.'},
+ {t:'Réduire $B=6-(3x-2)+(x-9)$.',i:['علامة $-$ تغيّر إشارتي القوس الأول.','Le signe $-$ change les deux signes de la première parenthèse.'],s:'$B=6-3x+2+x-9=-2x-1$.'},
+ {t:'Calculer $A$ pour $x=-1$.',i:['$(-1)^2=1$.','$(-1)^2=1$.'],s:'$A=1-4-5=-8$.'}]},
+{n:'Développer et réduire',q:[
+ {t:'$A=(x-4)(3x+2)$',i:['أربعة جداءات.','Quatre produits.'],s:'$A=3x^2+2x-12x-8=3x^2-10x-8$.'},
+ {t:'$B=5x(x-2)-(x+3)(x-1)$',i:['انشر الجداء الثاني داخل قوس أولًا.','Développer d\'abord le second produit entre parenthèses.'],s:'$B=5x^2-10x-(x^2+2x-3)=4x^2-12x+3$.'}]},
+{n:'Identités remarquables',intro:'Développer.',q:[
+ {t:'$A=(x+9)^2$',i:['$2\\times x\\times9$.','$2\\times x\\times9$.'],s:'$A=x^2+18x+81$.'},
+ {t:'$B=(4x-1)^2$',i:['$(4x)^2=16x^2$.','$(4x)^2=16x^2$.'],s:'$B=16x^2-8x+1$.'},
+ {t:'$C=(5x-2)(5x+2)$',i:['$a^2-b^2$.','$a^2-b^2$.'],s:'$C=25x^2-4$.'},
+ {t:'Calculer sans calculatrice $49\\times51$.',i:['$49=50-1$ و$51=50+1$.','$49=50-1$ et $51=50+1$.'],s:'$50^2-1^2=2\\,499$.'}]},
+{n:'Facteur commun',intro:'Factoriser.',q:[
+ {t:'$A=21x-14$',i:['قاسم مشترك للعددين $21$ و$14$.','Un diviseur commun à $21$ et $14$.'],s:'$A=7(3x-2)$.'},
+ {t:'$B=4x^2+6x$',i:['العامل المشترك فيه عدد وحرف.','Le facteur commun contient un nombre et une lettre.'],s:'$B=2x(2x+3)$.'},
+ {t:'$C=(x-3)(5x+1)-(x-3)(2x+7)$',i:['العامل المشترك قوس كامل.','Le facteur commun est une parenthèse.'],s:'$C=(x-3)[(5x+1)-(2x+7)]=(x-3)(3x-6)=3(x-3)(x-2)$.'}]},
+{n:'Reconnaître une identité',intro:'Factoriser.',q:[
+ {t:'$A=25x^2+20x+4$',i:['$25x^2=(5x)^2$ و$4=2^2$.','$25x^2=(5x)^2$ et $4=2^2$.'],s:'$A=(5x+2)^2$.'},
+ {t:'$B=49-x^2$',i:['فرق مربعين.','Différence de deux carrés.'],s:'$B=(7-x)(7+x)$.'},
+ {t:'$C=(x-1)^2-16$',i:['$16=4^2$، و$a=x-1$.','$16=4^2$ et $a=x-1$.'],s:'$C=(x-1-4)(x-1+4)=(x-5)(x+3)$.'}]},
+{n:'L\'allée du bassin',intro:'Un bassin carré de côté $x$ m est entouré d\'une allée de $3$ m de large. L\'ensemble forme un grand carré.',q:[
+ {t:'Exprimer le côté du grand carré, puis l\'aire de l\'allée, en fonction de $x$.',i:['نضيف $3$ من كل جهة.','On ajoute $3$ de chaque côté.'],s:'Côté : $x+6$. Aire de l\'allée : $(x+6)^2-x^2$.'},
+ {t:'Développer et réduire cette aire, puis la factoriser.',i:['$x^2$ يختفي.','Les $x^2$ disparaissent.'],s:'$x^2+12x+36-x^2=12x+36=12(x+3)$.'},
+ {t:'Calculer l\'aire de l\'allée pour $x=4$. Vérifier avec la première expression.',i:['$12\\times7$.','$12\\times7$.'],s:'$12\\times7=84$ m². Vérification : $10^2-4^2=100-16=84$.'}]}]});
