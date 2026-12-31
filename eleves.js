@@ -89,8 +89,19 @@ async function prof(){
 }
 async function pan(){
   const p=$('#pan'),cle=classe+onglet;p.innerHTML='<p class="aide">جارٍ التحميل…</p>';
-  try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol,pub:pPub})[onglet](n);if(cle===classe+onglet)p.replaceChildren(n)}
+  try{const n=document.createElement('div');await({eleves:pEleves,notes:pNotes,sol:pSol,pub:pPub})[onglet](n);if(cle===classe+onglet){p.replaceChildren(n);if(onglet==='sol'||onglet==='pub')espace(n)}}
   catch(x){console.error(x);p.innerHTML=`<p class="msg ko">${RESEAU}</p>`}
+}
+// Place utilisée : somme des fichiers des deux dossiers, comparée aux 1 Go gratuits
+const mo=o=>o<1048576?Math.ceil(o/1024)+' KB':(o/1048576).toFixed(o<10485760?1:0).replace('.',',')+' MB';
+const poids=async(b,ds)=>(await Promise.all(ds.map(d=>lire(sb.storage.from(b).list(d,{limit:1000}))))).flat().filter(f=>f.id).reduce((s,f)=>({n:s.n+1,o:s.o+(f.metadata?.size||0)}),{n:0,o:0});
+async function espace(n){
+  const s=document.createElement('section');n.append(s);
+  try{
+    const[a,b,g]=await Promise.all([poids('solutions',CL),poids('cours',[...CL,...CC].map(x=>x.toLowerCase())),fetch('https://api.github.com/repos/aboudalielghaylani-star/GhaylanyAcademy').then(r=>r.ok?r.json():null).catch(()=>null)]);
+    const G=1073741824,ligne=(nom,o,det)=>{const p=o/G*100;return`<div class="esp"><p><b>${nom}</b><span><bdi dir="ltr">${mo(o)}</bdi> من <bdi dir="ltr">1 GB</bdi></span></p><div class="jg${p>80?' plein':''}"><i style="width:${Math.min(100,Math.max(1,p))}%"></i></div><small>المتبقي <bdi dir="ltr">${mo(Math.max(0,G-o))}</bdi>${det}</small>${p>80?'<small class="al">اقتربت من الحد. احذف ملفات قديمة، أو ارفع الملفات الكبيرة في المكان الآخر.</small>':''}</div>`};
+    s.innerHTML=`<h2>المساحة المستعملة</h2>${ligne('ملفات اللوحة',a.o+b.o,`، الحلول ${a.n}، الدروس ${b.n}`)}${g?.size?ligne('ملفات GitHub',g.size*1024,'، رقم تقريبي'):''}`;
+  }catch(x){console.error(x);s.remove()}
 }
 const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login,etat').eq('classe',classe).neq('etat','attente').order('login'));
 const appel=async corps=>{const{data,error}=await sb.functions.invoke('eleves',{body:corps});if(error)throw error;return data};

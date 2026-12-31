@@ -28,7 +28,7 @@ const CL=[
 {k:'5c',n:'5C',s:'الخامسة ثانوية، رياضيات',d:'5cd'},{k:'5d',n:'5D',s:'الخامسة ثانوية، علوم',d:'5cd'},
 {k:'6c',n:'6C',s:'السادسة ثانوية، رياضيات',d:'6cd'},{k:'6d',n:'6D',s:'السادسة ثانوية، علوم',d:'6cd'},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',d:'7d'}].map(c=>{const h=ca(c.d);if(!h)return c;
-  const t=h.c.filter(x=>c.k!=='5d'||!x.endsWith('(5C)')).map(x=>x.replace(' (5C)',''));return{...c,p:h.p,o:h.o,c:t}});
+  const t=h.c.filter(x=>c.k!=='5d'||!x.endsWith('(5C)')).map(x=>x.replace(' (5C)',''));const o={};for(const i in h.o||{}){const x=CHAPS.find(x=>'#'+x.id===h.o[i]);if(!x?.cls||x.cls.includes(c.k))o[i]=h.o[i]}return{...c,p:h.p,o,c:t}});
 const by=k=>CL.find(c=>c.k===k);
 
 // Accueil
