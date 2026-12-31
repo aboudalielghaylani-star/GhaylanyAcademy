@@ -4,28 +4,29 @@ const DOS='', VID='';
 const PDFS=[
 {k:'3as 4as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37,f:'revision-3as-4as.pdf'},
 {k:'3as',t:'حلول المواضيع المقترحة 3AS',p:7,f:'corriges-sujets-3as.pdf'},
-{k:'5cd',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
-{k:'5cd',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
-{k:'5cd',t:'فروض وامتحانات 5C-5D',p:12,f:'devoirs-5cd.pdf'},
-{k:'5cd',t:'حلول الفروض 5C-5D',p:13,f:'corriges-devoirs-5cd.pdf'},
-];
-// Fichiers vendus en plus des cahiers : k = classe, t = titre, p = pages
-const VENTE=[
-{k:'3as',t:'153 تمرين مراجعة مع الحلول، 3AS و4AS',p:37},
-{k:'3as',t:'حلول المواضيع المقترحة 3AS',p:7},
-{k:'5cd',t:'201 تمرين، 5C-5D',p:15},
-{k:'5cd',t:'حلول التمارين الـ201، 5C-5D',p:11},
-{k:'5cd',t:'حلول الفروض 5C-5D',p:13},
+{k:'5c 5d',t:'201 تمرين، 5C-5D',p:15,f:'exercices-5cd.pdf'},
+{k:'5c 5d',t:'حلول التمارين الـ201، 5C-5D',p:11,f:'solutions-5cd.pdf'},
+{k:'5c 5d',t:'فروض وامتحانات 5C-5D',p:12,f:'devoirs-5cd.pdf'},
+{k:'5c 5d',t:'حلول الفروض 5C-5D',p:13,f:'corriges-devoirs-5cd.pdf'},
 ];
 const {$,$$,tx,envoi,remplir,erreur}=GH, WA=t=>'https://wa.me/22227144303?text='+encodeURIComponent('السلام عليكم أستاذ، '+t);
-const CL=[
-{k:'1as',n:'1AS',s:'السنة الأولى إعدادية'},{k:'2as',n:'2AS',s:'السنة الثانية إعدادية'},
+// Cahiers : p = pages, v = pages de l'extrait, c = chapitres, o = chapitres en ligne
+const NB=[
 {k:'3as',n:'3AS',s:'السنة الثالثة إعدادية',p:70,v:6,c:['Arithmétique','Nombres réels et opérations','Calcul littéral','Équations, inéquations et systèmes','Angles et cercles','Théorème de Pythagore','Repères et droites du plan','Projection dans le plan','Théorème de Thalès','Trigonométrie','Transformations dans le plan','Fonctions linéaires et affines','Dénombrement et probabilités','Pyramide et cône de révolution','Logique et raisonnement'],o:{9:'#trigo'}},
 {k:'4as',n:'4AS',s:'السنة الرابعة إعدادية',p:63,v:5,c:['Nombres réels et opérations','Ordre, intervalles et valeur absolue','Racines carrées','Calcul littéral','Équations et inéquations','Vecteurs du plan','Repère du plan','Équations de droites','Systèmes d\'équations et d\'inéquations','Projection dans le plan','Théorème de Thalès','Transformations dans le plan','Trigonométrie','Fonctions affines','Probabilités','Pyramide','Cône de révolution']},
 {k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
 {k:'6cd',n:'6C-6D',s:'السنة السادسة ثانوية',p:53,v:5,c:['Polynômes et fractions rationnelles','Équations, inéquations et systèmes','Matrices','Suites numériques','Fonctions, limites et continuité','Dérivation, primitives et étude de fonctions','Dénombrement','Probabilités et échantillonnage','Calcul vectoriel et barycentre','Produit scalaire','Angles orientés et fonctions trigonométriques','Transformations du plan']},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',p:48,v:6,c:['Nombres complexes','Suites numériques','Généralités sur les fonctions','Calcul intégral','Fonction logarithme','Fonction exponentielle','Équations différentielles','Probabilités et échantillonnage'],o:{0:'#complexes'}}];
-const by=k=>CL.find(c=>c.k===k), NB=CL.filter(c=>c.p);
+const ca=k=>NB.find(c=>c.k===k);
+// Classes : d = cahier
+const CL=[
+{k:'1as',n:'1AS',s:'السنة الأولى إعدادية'},{k:'2as',n:'2AS',s:'السنة الثانية إعدادية'},
+{k:'3as',n:'3AS',s:'السنة الثالثة إعدادية',d:'3as'},{k:'4as',n:'4AS',s:'السنة الرابعة إعدادية',d:'4as'},
+{k:'5c',n:'5C',s:'الخامسة ثانوية، رياضيات',d:'5cd'},{k:'5d',n:'5D',s:'الخامسة ثانوية، علوم',d:'5cd'},
+{k:'6c',n:'6C',s:'السادسة ثانوية، رياضيات',d:'6cd'},{k:'6d',n:'6D',s:'السادسة ثانوية، علوم',d:'6cd'},
+{k:'7d',n:'7D',s:'قسم الباكلوريا',d:'7d'}].map(c=>{const h=ca(c.d);if(!h)return c;
+  const t=h.c.filter(x=>c.k!=='5d'||!x.endsWith('(5C)')).map(x=>x.replace(' (5C)',''));return{...c,p:h.p,o:h.o,c:t}});
+const by=k=>CL.find(c=>c.k===k);
 
 // Accueil
 $('#cls').innerHTML=CL.map(c=>`<a href="#c-${c.k}"><b>${c.n}</b><span>${c.s}</span></a>`).join('');
@@ -33,9 +34,9 @@ const covers=NB.map(c=>`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلا
 $('#cov').innerHTML=covers;
 
 // Fichiers ajoutés par le professeur : « 7D - Titre.pdf », « BAC - Titre.pdf »
-const AUTO=[], par=k=>[...PDFS.filter(x=>x.k.split(' ').includes(k)),...AUTO.filter(x=>x.k===k)];
+const AUTO=[], par=k=>[...PDFS.filter(x=>x.k.split(' ').includes(k)),...AUTO.filter(x=>x.k.split(' ').includes(k))];
 const esc=s=>s.replace(/[&<>"']/g,m=>`&#${m.charCodeAt(0)};`);
-const CLE={'5C':'5cd','5D':'5cd','5C5D':'5cd','5CD':'5cd','6C':'6cd','6D':'6cd','6C6D':'6cd','6CD':'6cd'};
+const CLE={'5C5D':'5c 5d','5CD':'5c 5d','6C6D':'6c 6d','6CD':'6c 6d'};
 const RN=/^([1-4]AS|5C-?5D|5C-?D|5C|5D|6C-?6D|6C-?D|6C|6D|7D|BEPC|BAC)(?![A-Z0-9])[\s._–-]*(.+?)(?:\s*\(\d+\))?\.(pdf|mp4)$/i;
 fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   const vus=new Set();
@@ -45,7 +46,7 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
     const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
     if(vus.has(id))continue;vus.add(id);
     const u=f.replace(/^\//,'').split('/').map(encodeURIComponent).join('/');
-    if(m[3].toLowerCase()==='pdf')AUTO.push({k,t,u});else if(by(k))VIDEOS.push({id:'prof'+vus.size,t,ar:t,c:[k],u});
+    if(m[3].toLowerCase()==='pdf')AUTO.push({k,t,u});else if(by(k.split(' ')[0]))VIDEOS.push({id:'prof'+vus.size,t,ar:t,c:k.split(' '),u});
   }
   if(vus.size){tous();accueilV();show()}
 }).catch(()=>{});
@@ -54,7 +55,7 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
 const cah=(c,cl,t)=>`<a class="${cl}" href="${DOS}cahier-${c.k}.pdf" download="Cahier de maths ${c.n}.pdf">${t}</a>`;
 const liste=v=>`<ul class="ach">${v.map(x=>`<li><div><b>${x.t}</b>${x.p?`<span>${x.p} ${x.p<11?'صفحات':'صفحة'}</span>`:x.n?`<span><bdi>${x.n}</bdi></span>`:''}</div><a class="btn" href="${x.u||DOS+x.f}" download>تنزيل PDF</a></li>`).join('')}</ul>`;
 $('#cov2').innerHTML=NB.map(c=>`<div><a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف دفتر الرياضيات ${c.n}" width="360" height="509"><b>${c.n}</b><span>${c.p} صفحة</span></a>${cah(c,'btn','تنزيل PDF')}</div>`).join('');
-const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل.</p>${liste([...PDFS,...AUTO.filter(x=>by(x.k)).map(x=>({...x,n:by(x.k).n}))])}`};tous();
+const tous=()=>{const boite=$('#pdfs');if(boite)boite.innerHTML=`<h2 style="margin-top:42px">التمارين والحلول</h2><p>ملفات PDF مجانية للتنزيل.</p>${liste([...PDFS,...AUTO.filter(x=>by(x.k.split(' ')[0])).map(x=>({...x,n:x.k.split(' ').map(k=>by(k).n).join('-')}))])}`};tous();
 
 // Triangle rectangle à angle variable
 const f2=v=>v.toFixed(2).replace('.',',');
@@ -92,13 +93,13 @@ const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('ari
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${k}"><img src="${k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="#d-${k}">اقرأ منه</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a>':''}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}${par(k).length?`<h2 style="margin-top:34px">التمارين والحلول</h2>${liste(par(k))}`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`${par(k).length?`<h2>التمارين والحلول</h2>${liste(par(k))}<br><br>`:''}<h2>دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="#d-${c.d}">اقرأ منه</a>${k==='7d'?'<a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a>':''}</div>${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}${par(k).length?`<h2 style="margin-top:34px">التمارين والحلول</h2>${liste(par(k))}`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`${par(k).length?`<h2>التمارين والحلول</h2>${liste(par(k))}<br><br>`:''}<h2>دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier
 function cahier(k){
-  const c=by(k);
-  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا.</p></div></div><div class="w sec"><div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="#c-${k}">فصول ${c.n}</a></div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
+  const c=ca(k);
+  $('#v-lire').innerHTML=`<div class="top"><div class="w"><h1>دفتر الرياضيات <bdi>${c.n}</bdi></h1><p>${c.p} صفحة. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا.</p></div></div><div class="w sec"><div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}${CL.filter(x=>x.d===k).map(x=>`<a class="btn b2" href="#c-${x.k}">فصول ${x.n}</a>`).join('')}</div><div class="pgs">${Array.from({length:c.v},(_,i)=>`<img src="${k}-${i+1}.webp" alt="صفحة ${i+1} من المعاينة" width="900" height="1273" loading="${i<2?'eager':'lazy'}">`).join('')}</div></div>`;
 }
 
 // Chapitre trigonométrie 3AS
@@ -145,13 +146,13 @@ if(/(^|\.)github\.io$|^localhost$/.test(location.hostname)&&'serviceWorker'in na
 let cur=null;
 function show(){
   const h=location.hash.slice(1)||'accueil',[a,b]=h.split('-');
-  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&by(b)?.p?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='complexes'||a==='sujets'?a:'accueil';
+  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='complexes'||a==='sujets'?a:'accueil';
   for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','complexes','sujets'])$('#v-'+k).hidden=k!==v;
   if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='concours')concours(b==='bac'?'bac':'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
   if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
   const tab={classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours'}[v]||v;
   $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
-  if(h==='classes')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;
+  if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;
 }
 addEventListener('hashchange',show);quiz();exos();prog();show();
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({qi3:qi,res3:res,...GH.snap()}));
