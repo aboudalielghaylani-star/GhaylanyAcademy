@@ -101,7 +101,7 @@ $$('[data-tri]').forEach((el,i)=>{
 });
 
 // Vidéos
-const card=v=>`<a href="#film-${v.id}"><span class="im" style="background-image:url('${v.p?v.p:v.y?`https://i.ytimg.com/vi/${v.y}/mqdefault.jpg`:''}')"></span><span class="tx"><b>${v.ar}</b>${v.t===v.ar?'':`<span class="fr" style="display:block">${v.t}</span>`}<i>${v.c.map(k=>`<bdi>${by(k).n}</bdi>`).join('، ')}${v.d?' · '+v.d:''}</i></span></a>`;
+const card=v=>`<a href="#film-${v.id}"><span class="im" style="background-image:url('${v.p?v.p:v.y?`https://i.ytimg.com/vi/${v.y}/mqdefault.jpg`:''}')"></span><span class="tx"><b>${v.ar}</b>${v.t===v.ar?'':`<span class="fr" style="display:block">${v.t}</span>`}<i>${[v.c.map(k=>`<bdi>${by(k).n}</bdi>`).join('، '),v.d].filter(Boolean).join(' · ')}</i></span></a>`;
 let vc='';
 function videos(){
   const ks=CL.filter(c=>VIDEOS.some(v=>v.c.includes(c.k)));
@@ -112,7 +112,7 @@ $('#vf').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)
 const accueilV=()=>$('#vh').innerHTML=[...VIDEOS].reverse().slice(0,3).map(card).join('');accueilV();
 function film(id){
   const v=VIDEOS.find(x=>x.id===id);
-  $('#v-film').innerHTML=`<div class="top"><div class="w"><h1>${v.ar}</h1>${v.t===v.ar?'':`<p><bdi>${v.t}</bdi></p>`}</div></div><div class="w sec"><div class="pl">${v.f||v.u?`<video controls playsinline preload="none" src="${v.u||VID+v.f}"${v.p?` poster="${v.p}"`:''}></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.y}" title="${v.t}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`}<div class="acts" style="margin-top:22px;justify-content:center">${v.y?`<a class="btn" href="https://www.youtube.com/watch?v=${v.y}">شاهد على YouTube</a>`:''}<a class="btn b2" href="#videos">كل الفيديوهات</a></div></div></div>`;
+  $('#v-film').innerHTML=`<div class="top"><div class="w"><h1>${v.ar}</h1>${v.t===v.ar?'':`<p><bdi>${v.t}</bdi></p>`}</div></div><div class="w sec"><div class="pl">${v.f||v.u?`<video controls playsinline preload="none" src="${v.u||VID+v.f}"${v.p?` poster="${v.p}"`:''}></video>`:`<iframe src="https://www.youtube-nocookie.com/embed/${v.y}" title="${v.t}" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>`}<div class="acts" style="margin-top:22px;justify-content:center"><a class="btn" href="${CHAINE}" target="_blank" rel="noopener">اشترك في القناة</a>${v.y?`<a class="btn b2" href="https://www.youtube.com/watch?v=${v.y}" target="_blank" rel="noopener">شاهد على YouTube</a>`:''}<a class="btn b2" href="#videos">كل الفيديوهات</a></div></div></div>`;
 }
 
 // Concours : sujets en PDF
