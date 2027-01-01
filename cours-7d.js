@@ -82,7 +82,39 @@ function binom(el){
     $('.out',el).innerHTML=cases([['n =',n],['p =',vir(p)],['E(X) = np =',vir(n*p)],['V(X) = np(1 − p) =',vir(n*p*(1-p),3)]]);
     $('.say',el).innerHTML=deux('كل عمود يعطي احتمال الحصول على k نجاحات. الخط الأصفر هو الأمل الرياضي.','Chaque barre donne la probabilité d\'avoir k succès. La ligne jaune est l\'espérance.');$('[data-n]',el).value=n;$('[data-k]',el).value=p});
 }
-Object.assign(OUTILS,{aire,lnaire,miroir,famille,amorti,arbre,binom});
+// Cercle trigonométrique : cosinus et sinus d'un angle
+function cercle(el){
+  const v={t:60},C=W/2,H=340,c0=170,R=135,N={0:'0',30:'π/6',45:'π/4',60:'π/3',90:'π/2',120:'2π/3',135:'3π/4',150:'5π/6',180:'π',210:'7π/6',225:'5π/4',240:'4π/3',270:'3π/2',300:'5π/3',315:'7π/4',330:'11π/6',360:'2π'},
+    E={0:'0',.5:'1/2',.7071:'√2/2',.866:'√3/2',1:'1'},ex=z=>(z<-1e-9?'−':'')+E[+Math.abs(z).toFixed(4)];
+  el.innerHTML=cadre(H,'الدائرة المثلثية',curs('t',0,360,15,'x'));
+  suivre(el,v,()=>{let t=v.t;const ok=t in N;const r=t*Math.PI/180,x=Math.cos(r),y=Math.sin(r),px=C+R*x,py=c0-R*y,ax=C+34*x,ay=c0-34*y;
+    $('svg',el).innerHTML=`<path d="M20 ${c0}H${W-20}M${C} 8V${H-8}" stroke="#9cc5ce" stroke-width="1.6"/><circle cx="${C}" cy="${c0}" r="${R}" fill="none" stroke="#fff" stroke-width="2.5"/>${t&&t<360?`<path d="M${C+34} ${c0}A34 34 0 ${t>180?1:0} 0 ${ax} ${ay}" fill="none" stroke="${JA}" stroke-width="3"/>`:''}<path d="M${C} ${c0}L${px} ${py}" stroke="${JA}" stroke-width="2.5"/><path d="M${px} ${py}V${c0}M${px} ${py}H${C}" stroke="${PA}" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M${C} ${c0}H${px}" stroke="${O}" stroke-width="6"/><path d="M${C} ${c0}V${py}" stroke="${BL}" stroke-width="6"/><circle cx="${px}" cy="${py}" r="8" fill="${JA}"/><text x="${C+R+8}" y="${c0-8}" fill="${PA}" font-size="15">1</text><text x="${C+8}" y="${c0-R-8}" fill="${PA}" font-size="15">1</text><text x="${W-60}" y="${c0+22}" fill="${O}" font-size="16" font-weight="700">cos</text><text x="${C-44}" y="22" fill="${BL}" font-size="16" font-weight="700">sin</text>`;
+    $('.out',el).innerHTML=cases([['x =',ok?`${N[t]} = ${t}°`:t+'°'],['cos x =',ok?ex(x):vir(x)],['sin x =',ok?ex(y):vir(y)]]);
+    const s=Math.sign(+x.toFixed(6)),u=Math.sign(+y.toFixed(6));
+    $('.say',el).innerHTML=!s||!u?deux('النقطة على أحد المحورين: إحدى القيمتين معدومة.','Le point est sur un axe : l\'une des deux valeurs est nulle.'):s>0&&u>0?deux('الربع الأول: جيب التمام والجيب موجبان.','Premier quart : cosinus et sinus sont positifs.'):s<0&&u>0?deux('الربع الثاني: جيب التمام سالب والجيب موجب.','Deuxième quart : cosinus négatif, sinus positif.'):s<0?deux('الربع الثالث: الاثنان سالبان.','Troisième quart : les deux sont négatifs.'):deux('الربع الرابع: جيب التمام موجب والجيب سالب.','Quatrième quart : cosinus positif, sinus négatif.');
+    $('[data-t]',el).value=t});
+}
+// Droite y = ax + b
+function droite(el){
+  const R=rep([-5.4,5.4],[-4,4],320),v={a:1,b:1},sg=(n,x)=>n===1?x:n===-1?'−'+x:vir(n)+x;
+  el.innerHTML=cadre(320,'المستقيم ومعادلته',curs('a',-3,3,.5,'a')+curs('b',-3,3,1,'b'));
+  suivre(el,v,()=>{const{a,b}=v,f=x=>a*x+b;
+    $('svg',el).innerHTML=R.fond+(a?`<path d="M${R.X(0)} ${R.Y(b)}H${R.X(1)}V${R.Y(a+b)}" fill="none" stroke="${JA}" stroke-width="3"/>`:'')+R.c(f,-5.4,5.4,'#fff',3.5)+R.p(0,b)+(a?R.p(-b/a,0,BL):'');
+    $('.out',el).innerHTML=cases([['y =',(a?sg(a,'x'):'')+(b?(a?(b>0?' + ':' − ')+vir(Math.abs(b)):vir(b)):a?'':'0')]].concat(a?[['y = 0 ⇔ x =',vir(-b/a)||'0']]:[]));
+    $('.say',el).innerHTML=a>0?deux('a موجب: المستقيم يصعد. نتقدم بخطوة واحدة فنصعد بمقدار a.','a > 0 : la droite monte. On avance de 1, on monte de a.'):a<0?deux('a سالب: المستقيم ينزل. نتقدم بخطوة واحدة فننزل.','a < 0 : la droite descend. On avance de 1, on descend.'):deux('a معدوم: المستقيم أفقي والدالة ثابتة.','a = 0 : la droite est horizontale, la fonction est constante.');
+    $('[data-a]',el).value=a;$('[data-b]',el).value=b});
+}
+// Parabole a(x − p)² + q et nombre de racines
+function parabole(el){
+  const R=rep([-5.4,5.4],[-4,4],320),v={a:1,p:1,q:-2},S=n=>n>0?' + '+vir(n):n<0?' − '+vir(-n):'';
+  el.innerHTML=cadre(320,'القطع المكافئ وعدد الجذور',curs('a',-2,2,.5,'a')+curs('p',-3,3,1,'p')+curs('q',-3,3,1,'q'));
+  suivre(el,v,()=>{const{a,p,q}=v,k=a?-q/a:0,D=-4*a*q,z=a&&k>=0?(k?[p-Math.sqrt(k),p+Math.sqrt(k)]:[p]):[];
+    $('svg',el).innerHTML=R.fond+R.c(x=>x*x,-5.4,5.4,'#4f8797',1.8,'6 5')+R.c(x=>a*(x-p)**2+q,-5.4,5.4,'#fff',3.5)+R.p(p,q)+z.map(x=>R.p(x,0,BL)).join('');
+    $('.out',el).innerHTML=cases([['f(x) =',a?`${a===1?'':a===-1?'−':vir(a)}${p?`(x${S(-p)})²`:'x²'}${S(q)}`:vir(q)],['Δ =',a?vir(D):'—']]);
+    $('.say',el).innerHTML=!a?deux('a معدوم: لم تعد دالة من الدرجة الثانية.','a = 0 : ce n\'est plus une fonction du second degré.'):D>0?deux('Δ موجب: المنحنى يقطع المحور في نقطتين، فهناك جذران.','Δ > 0 : la courbe coupe l\'axe en deux points, donc deux racines.'):D?deux('Δ سالب: المنحنى لا يلمس المحور، فلا توجد جذور حقيقية.','Δ < 0 : la courbe ne touche pas l\'axe, aucune racine réelle.'):deux('Δ = 0: الرأس على المحور، فهناك جذر مضاعف.','Δ = 0 : le sommet est sur l\'axe, une racine double.');
+    for(const k in v)$(`[data-${k}]`,el).value=v[k]});
+}
+Object.assign(OUTILS,{cercle,droite,parabole,aire,lnaire,miroir,famille,amorti,arbre,binom});
 
 const TV=(n,x,s,v)=>{
   const c=(t,p)=>`<span class="${p}">$${t}$</span>`,al=i=>i%2?`<td class="g">${s[i]==='+'?'↗':'↘'}</td>`:v[i/2].l?`<td class="dd"><i>${c(...v[i/2].l)}</i><i>${c(...v[i/2].r)}</i></td>`:`<td>${v[i/2][0]?c(...v[i/2]):''}</td>`;

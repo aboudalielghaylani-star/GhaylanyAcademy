@@ -74,8 +74,17 @@ function dichotomie(el){
 }
 const ANIM={escalier,tangente,dichotomie,...OUTILS};
 
+// Contenu des cahiers, chargé une seule fois par classe
+const attente={};
+const charge=async C=>{
+  await(attente[C.f]??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`lecons-${C.f}.js?v=33`;s.onload=ok;s.onerror=()=>{delete attente[C.f];s.remove();ko()};document.head.append(s)}));
+  const L=LECONS[C.f],D=JSON.parse(JSON.stringify(L.ch[C.n]).replace(/\\u0002(\d+)\\u0003/g,(_,k)=>`<img class='fi' alt='رسم' data-fi='${k}'>`));
+  Object.assign(C,D);if(window.TRAD)for(const x of C.cours)TRAD[x.ar.replace(/[\u2066-\u2069]/g,'')]=x.arf};
+const figures=s=>$$('[data-fi]',s).forEach(i=>{const g=LECONS[i.closest('[data-f]').dataset.f].fig[i.dataset.fi];const w=parseFloat(g.match(/width="([\d.]+)/)[1])*1.5;i.width=Math.round(w);if(w>600){const d=document.createElement('div');d.className='tw';i.replaceWith(d);d.append(i);i.style.cssText='max-width:none;width:560px'}i.removeAttribute('data-fi');i.src='data:image/svg+xml,'+encodeURIComponent(g)});
 for(const C of CHAPS){
-  C.montre=v=>{C.montre=batir(C);C.montre(v)};
+  C.montre=v=>{C.v=v;if(C.cours){C.montre=batir(C);return C.montre(v)}
+    if(!C.att){C.att=1;const s=$('#v-'+C.id);s.innerHTML=`<div class="top"><div class="w"><h1 class="fr">${C.fr}</h1><p>${C.ar}</p></div></div><div class="w"><p class="att">جاري فتح الدرس…</p></div>`;
+      charge(C).then(()=>C.montre(C.v)).catch(()=>{C.att=0;$('.att',s).innerHTML='تعذر فتح الدرس. تأكد من الإنترنت ثم <a href="#'+C.id+'">أعد المحاولة</a>.';$('.att a',s).onclick=e=>{e.preventDefault();C.montre(C.v)}})}};
   const s=document.createElement('section');s.id='v-'+C.id;s.hidden=true;$('main').append(s);
 }
 // Un chapitre est construit à sa première ouverture
@@ -88,6 +97,7 @@ function batir(C){
 <div class="w cours" data-v="cours"><nav class="toc" aria-label="محتوى الدرس">${cours.map(x=>`<button type="button" data-s="${x.id}">${tx(x.fr)}</button>`).join('')}</nav><div>${cours.map(x=>`<section class="les" id="${id}-s-${x.id}"><h2>${tx(x.fr)}</h2><p class="idee"><b>الفكرة ببساطة:</b> <span>${x.ar}</span></p>${x.anim?`<div class="plan" data-anim="${x.anim}"></div>`:''}${x.b.map(b=>b.k?`<div class="c ex"><h3>Application</h3><div>${tx(b.t)}</div><details><summary>Voir la solution</summary><div>${tx(b.h)}</div></details></div>`:`<div class="c"><h3>${tx(b.t)}</h3><div>${tx(b.h)}</div></div>`).join('')}</section>`).join('')}<div class="next"><a class="btn" href="#${id}-qcm">انتهيت من الدرس، اختبر نفسك</a></div></div></div>
 <div class="w qz" data-v="qcm" hidden></div>
 <div class="w bac" data-v="type" hidden><h2>${C.simple?'تمارين بحلولها':'تمارين على نمط الباك'}</h2><p style="color:var(--mut)">${C.simple?'حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.':'تمارين جديدة بحلولها. حاول وحدك أولًا، ثم افتح التلميح، ثم الحل.'}</p><div class="yrs t6"></div><article class="sj"></article></div>`;
+  if(C.f){s.dataset.f=C.f;figures(s)}
   $$('[data-anim]',s).forEach(e=>ANIM[e.dataset.anim](e));
   const prog=()=>{const p=Math.round(50*st.q/Q.length+50*st.e.length/E.length);$('.bar i',s).style.width=p+'%';$('.pgt',s).textContent=`أنجزت ${p}% من الفصل: أفضل نتيجة ${st.q} من ${Q.length}، و${st.e.length} من ${E.length} تمارين`};
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{} prog()};

@@ -184,13 +184,41 @@ async function pPub(n){
     if(!confirm(`حذف «${f.titre}» من الموقع نهائيا؟`))return;b.disabled=true;
     try{await lire(sb.storage.from('cours').remove([f.chemin]));await lire(sb.from('fichiers').delete().eq('id',f.id));pan()}catch(x){console.error(x);b.disabled=false;alert(RESEAU)}});
 }
+// Lit les PDF d'un ZIP rangé par classe (7D/nom.pdf)
+async function lireZip(f){
+  const b=await f.arrayBuffer(),v=new DataView(b),u=new Uint8Array(b),L=[];let p=b.byteLength-22;
+  while(p>=0&&v.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw Error('zip');
+  let q=v.getUint32(p+16,true);
+  for(let k=v.getUint16(p+10,true);k--;){
+    const m=v.getUint16(q+10,true),t=v.getUint32(q+20,true),n=v.getUint16(q+28,true),o=v.getUint32(q+42,true),ch=new TextDecoder().decode(u.subarray(q+46,q+46+n)).split('/'),nom=ch.pop(),cl=(ch.pop()||'').toUpperCase();
+    q+=46+n+v.getUint16(q+30,true)+v.getUint16(q+32,true);
+    if(!CL.includes(cl)||!/\.pdf$/i.test(nom)||nom[0]==='.')continue;
+    const d=o+30+v.getUint16(o+26,true)+v.getUint16(o+28,true);let c=new Blob([u.subarray(d,d+t)]);
+    if(m)c=await new Response(c.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    L.push({cl,nom,c})}
+  return L;
+}
+const nomSol=n=>n.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ()-]+/g,'_').replace(/^[_ ]+|[_ ]+$/g,'')||'Solutions '+Date.now();
+async function rangerZip(b,f,m){
+  if(!f)return dire(m,'اختر ملف ZIP أولا.','ko');
+  let L;b.disabled=true;try{L=await lireZip(f)}catch(x){console.error(x);b.disabled=false;return dire(m,'لم أستطع قراءة هذا الملف. اختر ملف ZIP كما أرسل إليك.','ko')}
+  if(!L.length){b.disabled=false;return dire(m,'لا توجد حلول في هذا الملف. يجب أن يكون كل حل داخل مجلد باسم قسمه، مثل 5C.','ko')}
+  const par=CL.filter(c=>L.some(x=>x.cl===c)).map(c=>`${c}: ${L.filter(x=>x.cl===c).length}`).join('، '),rate=[];
+  if(!confirm(`رفع ${L.length} من ملفات الحلول؟ سيراها طلاب كل قسم فورا.\n${par}`)){b.disabled=false;return}
+  for(const[i,x]of L.entries()){dire(m,`${i+1} من ${L.length}: ${nomf(x.nom)}، قسم ${x.cl}…`);
+    try{await lire(sb.storage.from('solutions').upload(`${x.cl}/${nomSol(x.nom)}.pdf`,await signe(x.c),{contentType:'application/pdf',upsert:true}))}catch(y){console.error(y);rate.push(`${x.cl} ${nomf(x.nom)}`)}}
+  const t=`رفع ${L.length-rate.length} من ${L.length} (${par}).${rate.length?' لم يرفع: '+rate.join('، ')+'. اختر الملف نفسه وأعد المحاولة.':''}`;
+  if(onglet==='sol'){await pan();const z=$('#mz');if(z)return dire(z,t,rate.length?'ko':'ok')}
+  b.disabled=false;dire(m,t,rate.length?'ko':'ok');
+}
 async function pSol(n){
   const l=await pdfs(classe),cl=classe;
-  n.innerHTML=`<section><h2>إضافة حل لقسم ${cl}</h2><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf" multiple><button class="btn" id="ev">ارفع الملف</button><p class="msg" role="status"></p></section><section><h2>حلول ${cl} (${l.length})</h2><ul class="li">${l.map(f=>`<li data-f="${e(f.name)}"><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="pb" data-a="v">افتح</button><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لا توجد حلول بعد.</li>'}</ul></section>`;
+  n.innerHTML=`<section><h2>إضافة حل لقسم ${cl}</h2><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf" multiple><button class="btn" id="ev">ارفع الملف</button><p class="msg" role="status"></p></section><section><h2>رفع حلول كل الأقسام دفعة واحدة</h2><p class="aide" style="margin-bottom:16px">اختر ملف ZIP واحدا، فيذهب كل حل إلى قسمه. الملف الذي له الاسم نفسه يستبدل ولا يتكرر.</p><label for="zi">ملف ZIP</label><input id="zi" type="file" accept=".zip,application/zip,application/x-zip-compressed"><button class="btn" id="ez">ارفع الحلول</button><p class="msg" id="mz" role="status"></p></section><section><h2>حلول ${cl} (${l.length})</h2><ul class="li">${l.map(f=>`<li data-f="${e(f.name)}"><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="pb" data-a="v">افتح</button><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لا توجد حلول بعد.</li>'}</ul></section>`;
+  $('#ez',n).onclick=v=>rangerZip(v.target,$('#zi',n).files[0],$('#mz',n));
   const m=$('.msg',n);
   $('#ev',n).onclick=async v=>{const F=[...$('#fi',n).files];if(!F.length)return dire(m,'اختر ملفا أولا.','ko');v.target.disabled=true;
     try{for(const f of F){dire(m,`جارٍ توقيع ${f.name} ورفعه…`);
-        const nom=f.name.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ()-]+/g,'_').replace(/^[_ ]+|[_ ]+$/g,'')||'Solutions '+Date.now();
+        const nom=nomSol(f.name);
         await lire(sb.storage.from('solutions').upload(`${cl}/${nom}.pdf`,await signe(f),{contentType:'application/pdf',upsert:true}))}
       pan()}catch(x){console.error(x);v.target.disabled=false;dire(m,refus(x,'لم يرفع الملف. يجب أن يكون PDF وأقل من 50 ميغا.'),'ko')}};
   n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const f=b.closest('li').dataset.f;
