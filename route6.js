@@ -166,14 +166,14 @@ function applique(k){
 // Carte de réussite à partager
 const offi=c=>!!c.b.off;
 async function dessine(c,nom){
-  await Promise.all(['700 60px "Readex Pro"','500 40px "Readex Pro"'].map(f=>document.fonts.load(f,'أكاديمية A')));
+  await POLICES();
   const v=document.createElement('canvas'),N=1080;v.width=v.height=N;const g=v.getContext('2d');g.fillStyle='#0f4454';g.fillRect(0,0,N,N);
   g.strokeStyle='#1a5b6e';g.lineWidth=2;g.beginPath();for(let i=54;i<N;i+=54){g.moveTo(i,0);g.lineTo(i,N);g.moveTo(0,i);g.lineTo(N,i)}g.stroke();
   const D=(d,co,w,f)=>{g.save();g.translate(486,70);g.scale(108/42,108/42);const p=new Path2D(d);if(f){g.fillStyle=co;g.fill(p)}else{g.strokeStyle=co;g.lineWidth=w;g.lineCap='round';g.stroke(p)}g.restore()};
   D('M11 0H31A11 11 0 0 1 42 11V31A11 11 0 0 1 31 42H11A11 11 0 0 1 0 31V11A11 11 0 0 1 11 0Z','#f28c28',0,1);D('M8 33H35M10 35V7','#0a3341',2.4);D('M10 33L29 13','#fff',3.2);D('M33.6 13A4.6 4.6 0 1 1 24.4 13A4.6 4.6 0 1 1 33.6 13Z','#0a3341',0,1);
-  const T=(t,y,z,co,w=700,dir='rtl',max=960)=>{g.direction=dir;g.textAlign='center';g.fillStyle=co;let k=z;do g.font=`${w} ${k}px "Readex Pro",Tahoma,sans-serif`;while(g.measureText(t).width>max&&(k-=2)>20);g.fillText(t,N/2,y)};
+  const T=(t,y,z,co,w=700,dir='rtl',max=960,f=w===600)=>{g.direction=dir;g.textAlign='center';g.fillStyle=co;let k=z;do g.font=`${w} ${k}px ${f?'"Messiri",':''}"PlexAr","Readex Pro",Tahoma,sans-serif`;while(g.measureText(t).width>max&&(k-=2)>20);g.fillText(t,N/2,y)};
   T('أكاديمية الغيلاني للرياضيات',240,38,'#d6e8ec',500);
-  T(nom,400,92,'#fff');T(offi(c)?'نجاح في سؤال من الباك':'نجاح في سؤال بنمط الباك',560,84,'#ff9d3c');T('من السنة السادسة',675,84,'#ff9d3c');
+  T(nom,400,104,'#fff',600);T(offi(c)?'نجاح في سؤال من الباك':'نجاح في سؤال بنمط الباك',560,92,'#ff9d3c',600);T('في السنة السادسة',675,92,'#ff9d3c',600);
   T(c.fr,800,46,'#fff',500,'ltr');g.fillStyle='#f28c28';g.fillRect(0,930,N,150);T('الطريق إلى الباك، مجانا في الموقع',1022,50,'#0a3341');
   return v;
 }

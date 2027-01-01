@@ -26,7 +26,7 @@ const SEAU='<svg viewBox="0 0 48 48"><path d="M15 27l-4 17 13-6 13 6-4-17" fill=
 const VU=m=>'ghaylani-ce-'+m.login,vu=(m,k)=>{try{return(localStorage.getItem(VU(m))||'').split(',').includes(k)}catch{}},marque=(m,l)=>{try{localStorage.setItem(VU(m),l.join(','))}catch{}};
 const LOGO=[['M11 0H31A11 11 0 0 1 42 11V31A11 11 0 0 1 31 42H11A11 11 0 0 1 0 31V11A11 11 0 0 1 11 0Z','#f28c28',0],['M8 33H35M10 35V7','#0a3341',2.4],['M10 33L29 13','#fff',3.2],['M33.6 13A4.6 4.6 0 1 1 24.4 13A4.6 4.6 0 1 1 33.6 13Z','#0a3341',0]];
 async function dessine(m,c){
-  await Promise.all(['500','700'].map(w=>document.fonts.load(w+' 60px "Readex Pro"','شهادة A'))).catch(()=>{});
+  await POLICES();
   const W=2000,H=1414,v=document.createElement('canvas');v.width=W;v.height=H;const g=v.getContext('2d');
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
   // Bande : quadrillage, parabole et tangente de l'académie
@@ -35,10 +35,10 @@ async function dessine(m,c){
   g.strokeStyle='#fff';g.lineWidth=9;g.beginPath();for(let x=-120;x<=330;x+=4)x<-119?g.moveTo(X(x),Y(f(x))):g.lineTo(X(x),Y(f(x)));g.stroke();
   const a=190,p=2*a/95;g.strokeStyle='#f28c28';g.beginPath();g.moveTo(X(a-130),Y(f(a)-130*p));g.lineTo(X(a+115),Y(f(a)+115*p));g.stroke();g.fillStyle='#f28c28';g.strokeStyle='#0f4454';g.lineWidth=8;g.beginPath();g.arc(X(a),Y(f(a)),23,0,7);g.fill();g.stroke();g.restore();
   g.fillStyle=c.c;g.fillRect(430,0,16,H);
-  const R=1880,M=1310,T=(t,y,z,co,w=500,o={})=>{g.direction=o.d||'rtl';g.textAlign=o.al||'right';g.fillStyle=co;let k=z;do g.font=`${w} ${k}px "Readex Pro",Tahoma,sans-serif`;while(g.measureText(t).width>(o.max||M)&&(k-=2)>24);g.fillText(t,o.x??R,y)};
+  const R=1880,M=1310,T=(t,y,z,co,w=500,o={})=>{g.direction=o.d||'rtl';g.textAlign=o.al||'right';g.fillStyle=co;let k=z;do g.font=`${w} ${k}px ${o.f?'"Messiri",':''}"PlexAr","Readex Pro",Tahoma,sans-serif`;while(g.measureText(t).width>(o.max||M)&&(k-=2)>24);g.fillText(t,o.x??R,y)};
   for(const[d,co,l]of LOGO){g.save();g.translate(R-130,90);g.scale(130/42,130/42);const q=new Path2D(d);if(l){g.strokeStyle=co;g.lineWidth=l;g.lineCap='round';g.stroke(q)}else{g.fillStyle=co;g.fill(q)}g.restore()}
   T('أكاديمية الغيلاني للرياضيات',175,50,'#0a3341',700,{x:R-165,max:1100});
-  T(c.t,425,150,c.c,700);T('تمنح إلى',545,46,'#4d6670');T(m.nom,680,112,'#0a3341',700);g.fillStyle=c.c;g.fillRect(R-260,722,260,8);
+  T(c.t,425,165,c.c,600,{f:1});T('تمنح إلى',545,46,'#4d6670');T(m.nom,680,118,'#0a3341',600,{f:1});g.fillStyle=c.c;g.fillRect(R-260,722,260,8);
   T(`قسم ${m.classe}`,800,46,'#4d6670');
   T(`نهنئك على ${c.k==='ijtihad'?'اجتهادك':c.k==='tamayoz'?'تميزك':'تفوقك'} في الرياضيات.`,920,58,'#12303b',700);
   T(`${c.n} نجاحات بنقطة ${c.m} من 20 أو أكثر، واختبار مستوى بنقطة ${vir(c.niv)} من 20.`,1005,44,'#12303b');
