@@ -10,6 +10,8 @@ const libre=y=>c.libre?c.libre(y,qui()):y===c.ans[0]||qui()==='actif'||(qui()===
 const tri=C=>C.slice().sort((a,b)=>L.indexOf(a)-L.indexOf(b)),cle=(y,C)=>y+tri(C).join(c.sep||'');
 const reste=()=>{const e=st.en;return Math.max(0,e.fin?e.fin-Date.now():e.reste)};
 const hms=ms=>{const t=Math.ceil(ms/1000);return[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+// Note affichée sur 20, ou sur 100 (olympiades)
+const sc=n=>c.cent?Math.round(n*5)+'/100':vir(n)+'/20';
 let tic;
 const H=(a,b)=>`<div class="top"><div class="w"><h1>${a}</h1><p>${b}</p></div></div>`,haut=()=>scrollTo(0,0),nom=y=>c.nom?.(y)??`${c.mot} <bdi>${y}</bdi>`;
 function choix(){
@@ -30,7 +32,7 @@ const exos=()=>c.exos(st.en.y,st.en.ch);
 const corpsE=(E,et)=>E.map((b,i)=>`<section class="be"><h2>Exercice ${b.n||i+1}${b.nom?' : '+b.nom:''} <span class="pt">${vir(b.tot)} points</span></h2>${b.src||''}<div class="bt">${b.intro?`<p>${tx(b.intro)}</p>`:''}${img(b.f)}${b.note?`<p class="avis"><b>À noter :</b> ${tx(b.note)}</p>`:''}${b.q.map((x,j)=>P(x,j+1,et)).join('')}${et&&b.fig?`<details class="bf"><summary>أظهر الشكل</summary>${fig(b.fig)}</details>`:''}</div></section>`).join('');
 function sujet(){
   const e=st.en,E=exos();
-  s.innerHTML=H(nom(e.y),'حل على ورقة. الحل يظهر بعد أن تنتهي.')+`<div class="bh"><div class="w"><b class="hr" role="timer">${hms(reste())}</b><button class="btn b2" data-x="pause">${e.fin?'توقف':'تابع'}</button><button class="btn" data-x="fini">انتهيت</button></div></div><div class="w sec"><p class="am">مجموع النقاط: <bdi>${vir(somme(E,b=>b.tot))}</bdi>، ثم نحوله إلى 20.</p>${corpsE(E)}<div class="acts"><button class="btn" data-x="fini">انتهيت، أريد الحل</button></div></div>`;
+  s.innerHTML=H(nom(e.y),'حل على ورقة. الحل يظهر بعد أن تنتهي.')+`<div class="bh"><div class="w"><b class="hr" role="timer">${hms(reste())}</b><button class="btn b2" data-x="pause">${e.fin?'توقف':'تابع'}</button><button class="btn" data-x="fini">انتهيت</button></div></div><div class="w sec"><p class="am">مجموع النقاط: <bdi>${vir(somme(E,b=>b.tot))}</bdi>${c.cent?'':'، ثم نحوله إلى 20'}.</p>${corpsE(E)}<div class="acts"><button class="btn" data-x="fini">انتهيت، أريد الحل</button></div></div>`;
   clearInterval(tic);tic=setInterval(()=>{const h=$('.hr',s);if(!h||s.hidden)return;const m=reste();h.textContent=hms(m);h.classList.toggle('ur',m<6e5);if(!m&&st.en?.fin){clearInterval(tic);st.en.fin=null;st.en.reste=0;save();$('[data-x=pause]',s).hidden=true;h.textContent='انتهى الوقت'}},500);
 }
 function porte(){
@@ -47,12 +49,12 @@ function note(){
   const T={};E.forEach(b=>feuilles(b.q).forEach(f=>{const x=T[f.h]??=[0,0];x[0]+=f.p*e.n[f.k];x[1]+=f.p}));
   const fa=Object.entries(T).map(([k,[a,b]])=>[k,a/b]).filter(x=>x[1]<.7).sort((a,b)=>a[1]-b[1]).slice(0,3);
   const id=cle(e.y,e.ch);if(!(st.best[id]>=sur))st.best[id]=sur;
-  if(e.dit!==sur){e.dit=sur;window.NOTER?.(c.id,e.y,sur,Object.fromEntries(Object.entries(T).map(([k,v])=>[c.th[k][0],[...v,c.th[k][1]]])))}save();
+  if(e.dit!==sur){e.dit=sur;(c.env||window.NOTER)?.(c.id,e.y,sur,Object.fromEntries(Object.entries(T).map(([k,v])=>[c.th[k][0],[...v,c.th[k][1]]])))}save();
   const suiv=c.suite?null:c.ans.find(y=>y!==e.y&&st.best[cle(y,e.ch)]==null&&c.exos(y,e.ch).length);
-  s.innerHTML=H('نقطتك',nom(e.y))+`<div class="w sec qz"><p class="sc">${vir(sur)}/20</p><p>${sur>=16?'ممتاز. أنت جاهز في هذه الدروس.':sur>=12?c.encore:sur>=10?'فوق المعدل. المراجعة المركزة سترفع نقطتك.':'هذه بداية. راجع الدروس أدناه ثم أعد المحاولة.'}</p>
+  s.innerHTML=H('نقطتك',nom(e.y))+`<div class="w sec qz"><p class="sc">${sc(sur)}</p><p>${sur>=16?'ممتاز. أنت جاهز في هذه الدروس.':sur>=12?c.encore:sur>=10?'فوق المعدل. المراجعة المركزة سترفع نقطتك.':'هذه بداية. راجع الدروس أدناه ثم أعد المحاولة.'}</p>
 <div class="bb">${E.map(b=>`<div><span><bdi>${b.nom||'Exercice '+b.n}</bdi></span><u><i style="width:${Math.round(pt(b)/b.tot*100)}%"></i></u><b>${vir(pt(b))}/${vir(b.tot)}</b></div>`).join('')}</div>
 ${fa.length?`<h2>راجع هذا أولا</h2><ul class="chl">${fa.map(([k,v])=>`<li><a href="#${c.th[k][1]}"><span class="fr">${c.th[k][0]}</span><i>${Math.round(v*100)}%</i></a></li>`).join('')}</ul>`:'<p style="margin-top:20px"><b>لا توجد نقطة ضعف ظاهرة. واصل هكذا.</b></p>'}
-${c.suite?.(e.y,sur)||''}<div class="acts" style="margin-top:26px">${suiv!=null?`<button class="btn" data-y="${suiv}">${c.essaie} ${suiv}</button>`:''}<button class="btn b2" data-x="corr">ارجع إلى الحل</button><button class="btn b2" data-x="quitte">${c.tous}</button></div>${envoi(c.court?.(e.y)??c.titre+' '+e.y,c.classe,vir(sur)+'/20')}</div>`;remplir(s);
+${c.suite?.(e.y,sur)||''}<div class="acts" style="margin-top:26px">${suiv!=null?`<button class="btn" data-y="${suiv}">${c.essaie} ${suiv}</button>`:''}<button class="btn b2" data-x="corr">ارجع إلى الحل</button><button class="btn b2" data-x="quitte">${c.tous}</button></div>${envoi(c.court?.(e.y)??c.titre+' '+e.y,c.classe,sc(sur))}</div>`;remplir(s);
 }
 function vue(){const e=st.en;
   if(!e||!c.ans.includes(e.y))return choix();

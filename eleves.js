@@ -74,7 +74,7 @@ async function ouvrirPdf(b,chemin){
 const SM={'7D':['bac','باك على قدر ما درست','باك 2025','كل السنوات مفتوحة لك.','افتح الباك'],'3AS':['bepc3','ابريفه 3AS على قدر ما درست','الموضوع 2','كل المواضيع مفتوحة لك.','افتح المواضيع'],'4AS':['bepc4','ابريفه على قدر ما درست','ابريفه 2025','كل السنوات مفتوحة لك.','افتح ابريفه']};
 SM['6C']=SM['6D']=['route6','الطريق إلى الباك','الفروض القصيرة','4 محطات لكل فصل، وفي آخرها سؤال باك.','افتح الطريق'];
 const R6={poly:'Polynômes',matr:'Matrices',suit:'Suites',bary:'Barycentre',prod:'Produit scalaire'},E6={w:'إحماء',a:'تطبيق',f:'فرض',b:'سؤال الباك'};
-const epr=r=>{if(r.epreuve==='route6'){const[k,x]=r.sujet.split('-');return`${E6[x]||''} <bdi>${e(R6[k]||k)}</bdi>`}return{bac:'باك',bepc4:'ابريفه',bepc3:'ابريفه 3AS، الموضوع',quiz:'أسئلة',niveau:'اختبار المستوى'}[r.epreuve]+` <bdi>${e(r.epreuve==='quiz'?PROFIL.nom(r.sujet):r.epreuve==='niveau'?r.sujet.slice(1).toUpperCase():r.sujet)}</bdi>`};
+const epr=r=>{if(r.epreuve==='quiz'&&r.sujet.startsWith('oly-'))return`<bdi>${e(PROFIL.nom(r.sujet))}</bdi>`;if(r.epreuve==='route6'){const[k,x]=r.sujet.split('-');return`${E6[x]||''} <bdi>${e(R6[k]||k)}</bdi>`}return{bac:'باك',bepc4:'ابريفه',bepc3:'ابريفه 3AS، الموضوع',quiz:'أسئلة',niveau:'اختبار المستوى'}[r.epreuve]+` <bdi>${e(r.epreuve==='quiz'?PROFIL.nom(r.sujet):r.epreuve==='niveau'?r.sujet.slice(1).toUpperCase():r.sujet)}</bdi>`};
 const boiteEcole=m=>V36&&!m.ecole?`<section class="box"><form id="fe"><label for="ec">من أي مدرسة أنت؟</label><input id="ec" list="le" maxlength="60" autocomplete="off"><datalist id="le"></datalist><button class="btn">احفظ</button><p class="msg" role="status"></p></form></section>`:'';
 // Progression 6C-6D retrouvée sur un nouveau téléphone
 function rends6(l,cl){
