@@ -61,8 +61,8 @@ fetch('liste.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
   for(const f of l){
     const nom=f.split('/').pop().normalize('NFC').replace(/├./g,m=>DOS8[m]||m),m=nom.match(RN);
     const bd=nom.match(/^bac-d-(\d{4}(?:-c)?)\.pdf$/);if(bd)BD.add(bd[1]);
-    if(!m||/^bac-d-\d{4}(-c)?\.pdf$|^bepc-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom)||RESERVE.test(nom))continue;
-    const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
+    if(!m||/^bac-d-\d{4}(-c)?\.pdf$|^bepc-\d{4}\.pdf$/.test(nom)||/blanc/i.test(nom)||RESERVE.test(nom)||nom==='6C - Série de révision.pdf')continue;
+    const K=m[1].toUpperCase().replace('-',''),k=CLE[K]||K.toLowerCase(),t=esc(m[2].replace(/_/g,' ').replace(/^Serie de revision$/,'Série de révision').trim()),id=k+t.toLowerCase()+m[3].toLowerCase();
     if(vus.has(id)||/^cahier de maths$/i.test(t)&&by(k)?.d)continue;vus.add(id);
     const u=f.replace(/^\//,'').split('/').map(encodeURIComponent).join('/');
     if(m[3].toLowerCase()==='pdf')AUTO.push({k,t,u,y:genre(m[2])});else if(by(k.split(' ')[0]))VIDEOS.push({id:'prof'+vus.size,t,ar:t,c:k.split(' '),u});

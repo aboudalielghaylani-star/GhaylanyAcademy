@@ -100,7 +100,7 @@ async function espace(n){
   try{
     const[a,b,g]=await Promise.all([poids('solutions',CL),poids('cours',[...CL,...CC].map(x=>x.toLowerCase())),fetch('https://api.github.com/repos/aboudalielghaylani-star/GhaylanyAcademy').then(r=>r.ok?r.json():null).catch(()=>null)]);
     const G=1073741824,ligne=(nom,o,det)=>{const p=o/G*100;return`<div class="esp"><p><b>${nom}</b><span><bdi dir="ltr">${mo(o)}</bdi> من <bdi dir="ltr">1 GB</bdi></span></p><div class="jg${p>80?' plein':''}"><i style="width:${Math.min(100,Math.max(1,p))}%"></i></div><small>المتبقي <bdi dir="ltr">${mo(Math.max(0,G-o))}</bdi>${det}</small>${p>80?'<small class="al">اقتربت من الحد. احذف ملفات قديمة، أو ارفع الملفات الكبيرة في المكان الآخر.</small>':''}</div>`};
-    s.innerHTML=`<h2>المساحة المستعملة</h2>${ligne('ملفات اللوحة',a.o+b.o,`، الحلول ${a.n}، الدروس ${b.n}`)}${g?.size?ligne('ملفات GitHub',g.size*1024,'، رقم تقريبي'):''}`;
+    s.innerHTML=`<h2>المساحة المستعملة</h2>${ligne('ملفات اللوحة',a.o+b.o,`، الحلول ${a.n}، الدروس ${b.n}`)}${g?.size?ligne('ملفات GitHub',g.size*1024,'، رقم تقريبي'):''}<h2 style="margin-top:34px">توقيع الأكاديمية</h2><p class="aide">يوضع تلقائيا على كل صفحة من أي ملف ترفعه من هنا. الملفات التي رفعتها من قبل توقعها بهذا الزر.</p><div class="acts"><button class="btn" data-si>وقّع الملفات القديمة</button></div><p class="msg" role="status"></p>`;$('[data-si]',s).onclick=v=>signerTout(v.target,$('.msg',s));
   }catch(x){console.error(x);s.remove()}
 }
 const listeEleves=()=>lire(sb.from('eleves').select('id,nom,login,etat').eq('classe',classe).neq('etat','attente').order('login'));
@@ -155,6 +155,17 @@ async function saisie(d,el){
     catch(x){console.error(x);dire(m,'لم تحفظ النقاط. '+RESEAU,'ko')}
     v.target.disabled=false};
 }
+const signe=async f=>{try{const o=await signerPDF(await f.arrayBuffer());return o?new Blob([o],{type:'application/pdf'}):f}catch(x){if(/encrypt/i.test(x?.message))throw Error('protege');throw x}};
+const refus=(x,t)=>x?.message==='protege'?'الملف محمي، فلا يمكن وضع التوقيع عليه. أزل الحماية ثم أعد رفعه.':t;
+// Signe les fichiers déposés avant la mise en place de la signature
+async function signerTout(b,m){
+  b.disabled=true;let n=0,deja=0;const rate=[];
+  try{for(const[bac,ds]of[['solutions',CL],['cours',[...CL,...CC].map(x=>x.toLowerCase())]])for(const d of ds)for(const f of(await lire(sb.storage.from(bac).list(d,{limit:1000}))).filter(f=>f.id&&/\.pdf$/i.test(f.name))){
+    dire(m,`جارٍ توقيع ${nomf(f.name)}…`);const ch=`${d}/${f.name}`;
+    try{const s=await lire(sb.storage.from(bac).download(ch)),o=await signe(s);if(o===s)deja++;else{await lire(sb.storage.from(bac).upload(ch,o,{contentType:'application/pdf',upsert:true}));n++}}catch(x){console.error(x);rate.push(nomf(f.name))}}
+    dire(m,`وُقّع ${n}، وكان موقعا من قبل ${deja}.${rate.length?' لم يوقع: '+rate.join('، ')+'.':''}`,rate.length?'ko':'ok')
+  }catch(x){console.error(x);dire(m,RESEAU,'ko')}
+  b.disabled=false}
 const slug=s=>s.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'fichier';
 async function pPub(n){
   const cl=classe,l=await lire(sb.from('fichiers').select('id,genre,titre,chemin').eq('section',cl).order('id',{ascending:false}));
@@ -164,11 +175,11 @@ async function pPub(n){
   $('#ev',n).onclick=async v=>{const f=fi.files[0],titre=ti.value.trim();
     if(!f)return dire(m,'اختر ملفا أولا.','ko');if(!/\.pdf$/i.test(f.name))return dire(m,'الملف يجب أن يكون PDF.','ko');if(f.size>50*1048576)return dire(m,'الملف أكبر من 50 ميغا.','ko');if(titre.length<2)return dire(m,'اكتب عنوان الملف.','ko');
     if(/blanc|بلان|تجريبي/i.test(titre+f.name)&&!confirm('يبدو أن هذا باك أو امتحان تجريبي. سيراه كل الناس فورا. هل طرح على الطلاب فعلا؟'))return;
-    v.target.disabled=true;dire(m,'جارٍ رفع الملف…');const chemin=`${cl.toLowerCase()}/${Date.now()}-${slug(f.name)}.pdf`;
-    try{await lire(sb.storage.from('cours').upload(chemin,f,{contentType:'application/pdf'}));
+    v.target.disabled=true;dire(m,'جارٍ توقيع الملف ورفعه…');const chemin=`${cl.toLowerCase()}/${Date.now()}-${slug(f.name)}.pdf`;
+    try{await lire(sb.storage.from('cours').upload(chemin,await signe(f),{contentType:'application/pdf'}));
       try{await lire(sb.from('fichiers').insert({section:cl,genre:$('#ge',n).value,titre,chemin}))}catch(x){await sb.storage.from('cours').remove([chemin]);throw x}
       if(classe===cl&&onglet==='pub'){await pan();dire($('.msg'),'نشر الملف، وهو ظاهر الآن في الموقع.','ok')}
-    }catch(x){console.error(x);v.target.disabled=false;dire(m,'لم ينشر الملف. '+RESEAU,'ko')}};
+    }catch(x){console.error(x);v.target.disabled=false;dire(m,refus(x,'لم ينشر الملف. '+RESEAU),'ko')}};
   n.querySelectorAll('[data-a=x]').forEach(b=>b.onclick=async()=>{const f=l.find(y=>y.id==b.closest('li').dataset.id);
     if(!confirm(`حذف «${f.titre}» من الموقع نهائيا؟`))return;b.disabled=true;
     try{await lire(sb.storage.from('cours').remove([f.chemin]));await lire(sb.from('fichiers').delete().eq('id',f.id));pan()}catch(x){console.error(x);b.disabled=false;alert(RESEAU)}});
@@ -178,10 +189,10 @@ async function pSol(n){
   n.innerHTML=`<section><h2>إضافة حل لقسم ${cl}</h2><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf" multiple><button class="btn" id="ev">ارفع الملف</button><p class="msg" role="status"></p></section><section><h2>حلول ${cl} (${l.length})</h2><ul class="li">${l.map(f=>`<li data-f="${e(f.name)}"><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="pb" data-a="v">افتح</button><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لا توجد حلول بعد.</li>'}</ul></section>`;
   const m=$('.msg',n);
   $('#ev',n).onclick=async v=>{const F=[...$('#fi',n).files];if(!F.length)return dire(m,'اختر ملفا أولا.','ko');v.target.disabled=true;
-    try{for(const f of F){dire(m,`جارٍ رفع ${f.name}…`);
+    try{for(const f of F){dire(m,`جارٍ توقيع ${f.name} ورفعه…`);
         const nom=f.name.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ()-]+/g,'_').replace(/^[_ ]+|[_ ]+$/g,'')||'Solutions '+Date.now();
-        await lire(sb.storage.from('solutions').upload(`${cl}/${nom}.pdf`,f,{contentType:'application/pdf',upsert:true}))}
-      pan()}catch(x){console.error(x);v.target.disabled=false;dire(m,'لم يرفع الملف. يجب أن يكون PDF وأقل من 50 ميغا.','ko')}};
+        await lire(sb.storage.from('solutions').upload(`${cl}/${nom}.pdf`,await signe(f),{contentType:'application/pdf',upsert:true}))}
+      pan()}catch(x){console.error(x);v.target.disabled=false;dire(m,refus(x,'لم يرفع الملف. يجب أن يكون PDF وأقل من 50 ميغا.'),'ko')}};
   n.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const f=b.closest('li').dataset.f;
     if(b.dataset.a==='v')return ouvrirPdf(b,cl+'/'+f);
     if(!confirm(`حذف «${nomf(f)}» نهائيا؟`))return;
