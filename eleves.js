@@ -63,9 +63,11 @@ async function ouvrirPdf(b,chemin){
   if(error)alert(RESEAU);else location.assign(data.signedUrl);
 }
 
+// Épreuves sur mesure par classe : page, titre, cadeau, texte, bouton
+const SM={'7D':['bac','باك على قدر ما درست','باك 2025','كل السنوات مفتوحة لك.','افتح الباك'],'3AS':['bepc3','ابريفه 3AS على قدر ما درست','الموضوع 2','كل المواضيع مفتوحة لك.','افتح المواضيع'],'4AS':['bepc4','ابريفه على قدر ما درست','ابريفه 2025','كل السنوات مفتوحة لك.','افتح ابريفه']};
 async function attente(m){
   tete(m.nom,`قسم ${m.classe}، رقم ${m.login}`);const s=m.etat==='suspendu';acces(s?'':'attente');
-  app.innerHTML=`<div class="box"><h2>${s?'حسابك متوقف':'طلبك ينتظر الموافقة'}</h2><p>${s?'راجع الأستاذ لإعادة تفعيله.':'بعد أن يوافق الأستاذ، ستجد هنا نتائجك وحلول قسمك.'}</p>${!s&&m.classe==='7D'?'<p style="margin-block:14px"><b>هدية لك الآن:</b> فتحنا لك باك 2025 بالعداد والحل. <a href="index.html#bac">جربه</a></p>':''}<div class="acts"><button class="btn" id="re">تحقق الآن</button><a class="pb" href="https://wa.me/22227144303?text=${encodeURIComponent(`السلام عليكم أستاذ، أنا ${m.nom} من قسم ${m.classe}، رقمي ${m.login}. أطلب تفعيل حسابي في الأكاديمية.`)}">راسل الأستاذ</a></div></div>`;
+  app.innerHTML=`<div class="box"><h2>${s?'حسابك متوقف':'طلبك ينتظر الموافقة'}</h2><p>${s?'راجع الأستاذ لإعادة تفعيله.':'بعد أن يوافق الأستاذ، ستجد هنا نتائجك وحلول قسمك.'}</p>${!s&&SM[m.classe]?`<p style="margin-block:14px"><b>هدية لك الآن:</b> فتحنا لك ${SM[m.classe][2]} بالعداد والحل. <a href="index.html#${SM[m.classe][0]}">جربه</a></p>`:''}<div class="acts"><button class="btn" id="re">تحقق الآن</button><a class="pb" href="https://wa.me/22227144303?text=${encodeURIComponent(`السلام عليكم أستاذ، أنا ${m.nom} من قسم ${m.classe}، رقمي ${m.login}. أطلب تفعيل حسابي في الأكاديمية.`)}">راسل الأستاذ</a></div></div>`;
   $('#re').onclick=ouvrir;
 }
 async function eleve(m){
@@ -74,7 +76,7 @@ async function eleve(m){
   const[dv,no,fi]=await Promise.all([lire(sb.from('devoirs').select('id,titre,trimestre').order('id')),lire(sb.from('notes').select('devoir_id,note,absent')),pdfs(m.classe)]);
   const N=new Map(no.map(n=>[n.devoir_id,n]));
   const res=[1,2,3].map(t=>{const l=dv.filter(d=>d.trimestre===t&&N.has(d.id));return l.length?`<h3>${TR[t]}</h3><ul class="li">${l.map(d=>{const n=N.get(d.id);return`<li><span class="n"><bdi>${e(d.titre)}</bdi></span>${n.absent?'<b>غائب</b>':`<span class="pt">${pts(n.note)}<i>/20</i></span>`}</li>`}).join('')}</ul>`:''}).join('');
-  app.innerHTML=`${m.classe==='7D'?'<section class="box"><h2 style="margin-top:0">باك على قدر ما درست</h2><p style="margin-block:8px 16px">كل السنوات مفتوحة لك. حل بالعداد، ثم صحح لنفسك واعرف نقطتك.</p><a class="btn" href="index.html#bac">افتح الباك</a></section>':''}<section><h2>نتائجي</h2>${res||'<p class="aide">لم تنشر أي نتيجة بعد.</p>'}</section><section><h2>حلول قسم ${e(m.classe)}</h2>${fi.length?`<ul class="li">${fi.map(f=>`<li><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="btn" data-f="${e(f.name)}">افتح PDF</button></li>`).join('')}</ul>`:'<p class="aide">لا توجد حلول منشورة بعد.</p>'}</section>`;
+  app.innerHTML=`${SM[m.classe]?(([h,t,,p,a])=>`<section class="box"><h2 style="margin-top:0">${t}</h2><p style="margin-block:8px 16px">${p} حل بالعداد، ثم صحح لنفسك واعرف نقطتك.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="index.html#${h}">${a}</a>${h==='bepc3'?'<a class="pb" href="index.html#bepc4">ابريفه الرسمية</a>':''}</p></section>`)(SM[m.classe]):''}<section><h2>نتائجي</h2>${res||'<p class="aide">لم تنشر أي نتيجة بعد.</p>'}</section><section><h2>حلول قسم ${e(m.classe)}</h2>${fi.length?`<ul class="li">${fi.map(f=>`<li><span class="n"><bdi>${e(nomf(f.name))}</bdi></span><button class="btn" data-f="${e(f.name)}">افتح PDF</button></li>`).join('')}</ul>`:'<p class="aide">لا توجد حلول منشورة بعد.</p>'}</section>`;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>ouvrirPdf(b,m.classe+'/'+b.dataset.f));
 }
 

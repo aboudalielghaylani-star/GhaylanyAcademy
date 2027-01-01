@@ -45,7 +45,7 @@ const esc=s=>s.replace(/[&<>"']/g,m=>`&#${m.charCodeAt(0)};`);
 // Concours : titre arabe
 // Bac D : 2016 = session normale, 2016-c = complémentaire ; tout fichier bac-d-AAAA.pdf ajouté s'affiche seul
 const BD=new Set([...Array.from({length:12},(_,i)=>''+(2026-i)),'2012','2011','2010','2020-c','2019-c','2018-c','2017-c','2016-c','2013-c','2012-c','2010-c']);
-const CONC={bepc:'مواضيع ابريفه',bac:'مواضيع الباكلوريا D',lmn:'مواضيع الثانوية العسكرية LMN',exc:'مواضيع الامتياز'};
+const CONC={bepc:'مواضيع ابريفه',bepc3:'مواضيع ابريفه 3AS المقترحة',bac:'مواضيع الباكلوريا D',lmn:'مواضيع الثانوية العسكرية LMN',exc:'مواضيع الامتياز'};
 const CLE={'5C5D':'5c 5d','5CD':'5c 5d','6C6D':'6c 6d','6CD':'6c 6d',EXCELLENCE:'exc','امتياز':'exc','إمتياز':'exc','الامتياز':'exc','الإمتياز':'exc'};
 const RN=/^([1-4]AS|5C-?5D|5C-?D|5C|5D|6C-?6D|6C-?D|6C|6D|7D|BEPC|BAC|LMN|EXCELLENCE|EXC|(?:ال)?[اإ]متياز)(?![A-Z0-9])[\s._–-]*(.+?)(?:\s*\(\d+\))?\.(pdf|mp4)$/i;
 // liens.txt : « 7D | Titre | https://… », une ligne par livre ou lien
@@ -117,13 +117,16 @@ function film(id){
 
 // Concours : sujets en PDF
 const AN=Array.from({length:10},(_,i)=>2026-i);
+const boite=(t,p,h,b)=>`<div class="bq"><h2>${t}</h2><p>${p}</p><div class="acts"><a class="btn" href="${h}">${b}</a></div></div>`;
+const B3=boite('ابريفه 3AS على قدر ما درست','سبعة مواضيع على برنامج 3AS، بالعداد والحل. اختر الدروس التي أنهيتها واعرف نقطتك من 20.','#bepc3','ابدأ بالموضوع 1'),B4=boite('ابريفه على قدر ما درست','لم تنه البرنامج بعد؟ اختر الدروس التي أنهيتها، وحل بالعداد، واعرف نقطتك من 20.','#bepc4','ابدأ بابريفه 2026');
 const MES='<div class="bq"><h2>باك على قدر ما درست</h2><p>أنهيت الأعداد المركبة والمتتاليات فقط؟ يكفي. اختبر نفسك بالعداد، واعرف نقطتك من 20.</p><div class="acts"><a class="btn" href="#bac">ابدأ بباك 2026</a></div></div>';
 const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const L=par(k).sort((a,b)=>b.t.localeCompare(a.t,'fr',{numeric:true}));
   if(k==='lmn'||k==='exc'){const S=[[k==='lmn'?'مسابقة الدخول إلى الخامسة':'المسابقات',L.filter(x=>x.y!=='c'&&x.y!=='d')],['فروض وامتحانات',L.filter(x=>x.y==='c'||x.y==='d')]].filter(s=>s[1].length);
     $('#conc').innerHTML=`<h2>${CONC[k]}</h2>`+(S.length?S.map(s=>`<h3 style="margin-top:26px">${s[0]}</h3>${liste(s[1])}`).join(''):'<p>ستُضاف المواضيع هنا قريبًا.</p>')+ajout(k);return}
+  if(k==='bepc3'){$('#conc').innerHTML=B3+`<h2>${CONC[k]}</h2><p>اختر الموضوع، أو نزل الملف واطبعه.</p><ul class="pd">${[1,2,3,4,5,6,7].map(n=>{const f=`${DOS}sujet-3as-${n}.pdf`;return`<li><b>الموضوع ${n}</b>${lire(f)}<a class="btn" href="${f}" download="BEPC 3AS Sujet propose ${n} Maths.pdf">تنزيل PDF</a></li>`}).join('')}</ul><div style="margin-top:38px">${boite('تريد مواضيع أكثر؟','ابريفه الرسمية من 2017 إلى 2026 متاحة لك أيضا، بالطريقة نفسها.','#concours-bepc','افتح ابريفه الرسمية')}</div>`;return}
   const bac=()=>[...new Set([...BD].map(x=>x.slice(0,4)))].sort().reverse().map(y=>`<li><b>${y}</b><div>${['','-c'].filter(s=>BD.has(y+s)).map(s=>{const f=`${DOS}bac-d-${y+s}.pdf`;return `<p><span>${s?'التكميلية':'العادية'}</span>${!s&&y>2016?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(f)}<a class="btn" href="${f}" download="Bac D ${y}${s?' complementaire':''} Maths.pdf">تنزيل PDF</a></p>`}).join('')}</div></li>`).join('');
-  $('#conc').innerHTML=`${k==='bac'?MES:''}<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}${ajout(k)}`};
+  $('#conc').innerHTML=`${k==='bac'?MES:B4}<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}${ajout(k)}`};
 
 // Trois rayons d'une classe
 let ray={};
@@ -134,7 +137,7 @@ $('#v-classe').addEventListener('click',e=>{const b=e.target.closest('[data-ry]'
 // Page d'une classe
 function classe(k){
   const c=by(k);
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#bac">باك على قدر ما درست</a><a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='4as'?'<a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${['3as','5c','5d','7d'].includes(k)?'<p style="margin-top:16px">تصحيح الفروض والامتحانات يُنشر <a class="l" href="eleves.html">في قسم الطلاب</a>.</p>':''}${ajout(k)}${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.n}</h1><p>${c.s}</p></div>${c.p?`<a href="#d-${c.d}"><img src="${c.d}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(ca(c.d),'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.d+'.pdf')}">اقرأ الدفتر</a>${k==='7d'?'<a class="btn b2" href="#bac">باك على قدر ما درست</a><a class="btn b2" href="#concours-bac">مواضيع الباك</a>':k==='3as'?'<a class="btn b2" href="#bepc3">ابريفه 3AS على قدر ما درست</a><a class="btn b2" href="#concours-bepc3">مواضيع ابريفه PDF</a>':k==='4as'?'<a class="btn b2" href="#bepc4">ابريفه على قدر ما درست</a><a class="btn b2" href="#concours-bepc">مواضيع ابريفه</a><a class="btn b2" href="#concours-lmn">مواضيع LMN</a>':''}</div><div id="rayons" style="margin-top:28px">${rayons(k)}</div>${['3as','5c','5d','7d'].includes(k)?'<p style="margin-top:16px">تصحيح الفروض والامتحانات يُنشر <a class="l" href="eleves.html">في قسم الطلاب</a>.</p>':''}${ajout(k)}${VIDEOS.some(v=>v.c.includes(k))?`<h2 style="margin-top:34px">الفيديوهات</h2><div class="vl">${VIDEOS.filter(v=>v.c.includes(k)).map(card).join('')}</div>`:''}<h2 style="margin-top:34px">الفصول</h2><ol class="chl">${c.c.map((t,i)=>c.o?.[i]?`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`:`<li><b>${i+1}</b><span class="fr">${t}</span><i>قريبًا</i></li>`).join('')}</ol>`:`<div id="rayons">${rayons(k)}</div><h2 style="margin-top:38px">دروس هذا القسم قيد الإعداد</h2><p>ستُضاف فصول ${c.n} هنا حسب المقرر. للسؤال، راسل الأستاذ على واتساب.</p><div class="acts" style="margin-top:20px"><a class="btn" href="${WA('عندي سؤال عن دروس '+c.n)}">واتساب 27144303</a></div>`}</div>`;
 }
 
 // Lecture d'un cahier
@@ -188,20 +191,20 @@ let venu='';
 function pdf(u){
   const f=u.split('/').pop();let n=f;try{n=decodeURIComponent(f)}catch{}
   const x=[...PDFS,...AUTO].find(x=>(x.u||DOS+x.f)===u),m=n.match(/^cahier-(\w+)\.pdf$/),b=n.match(/^bepc-(\d+)\.pdf$/),d=n.match(/^bac-d-(\d+)(-c)?\.pdf$/),e=document.createElement('i');e.innerHTML=x?.t||'';
-  LECTEUR.ouvre($('#v-pdf'),u,m&&ca(m[1])?'دفتر الرياضيات '+ca(m[1]).n:b?'BEPC '+b[1]:d?`Bac D ${d[1]}, session ${d[2]?'complémentaire':'normale'}`:e.textContent||n.replace(/\.pdf$/i,''),'#'+(venu||(b?'concours-bepc':d?'concours-bac':x?(CONC[x.k]?'concours-':'c-')+x.k.split(' ')[0]:'cahiers')));
+  LECTEUR.ouvre($('#v-pdf'),u,m&&ca(m[1])?'دفتر الرياضيات '+ca(m[1]).n:b?'BEPC '+b[1]:d?`Bac D ${d[1]}, session ${d[2]?'complémentaire':'normale'}`:e.textContent||n.replace(/\.pdf$/i,''),'#'+(venu||(b?'concours-bepc':/^sujet-3as-/.test(n)?'concours-bepc3':d?'concours-bac':x?(CONC[x.k]?'concours-':'c-')+x.k.split(' ')[0]:'cahiers')));
 }
 
 // Navigation
 let cur=null;
 function show(){
   const h=location.hash.slice(1)||'accueil',[a,b]=h.split('-');
-  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='pdf'?'pdf':a==='complexes'||a==='sujets'||a==='bac'||CHAPS.some(c=>c.id===a)?a:'accueil';
-  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','pdf','complexes','sujets','bac',...CHAPS.map(c=>c.id)])$('#v-'+k).hidden=k!==v;
+  const id=h.slice(5),v=a==='film'&&VIDEOS.some(x=>x.id===id)?'film':a==='videos'||a==='film'?'videos':a==='c'&&by(b)?'classe':a==='d'&&ca(b)?'lire':a==='trigo'?'trigo':a==='cahiers'?'cahiers':a==='concours'?'concours':a==='installer'?'installer':a==='pdf'?'pdf':a==='complexes'||a==='sujets'||a==='bac'||BEPCM[a]?.call||CHAPS.some(c=>c.id===a)?a:'accueil';
+  for(const k of['accueil','classe','lire','videos','film','trigo','cahiers','concours','installer','pdf','complexes','sujets','bac','bepc3','bepc4',...CHAPS.map(c=>c.id)])$('#v-'+k).hidden=k!==v;
   if(v==='pdf')pdf(h.slice(4));else LECTEUR.ferme();
-  if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='bac')BACM.montre(b);if(v==='concours')concours(CONC[b]?b:'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
+  if(v==='film')film(id);else $('#v-film').innerHTML='';if(v==='videos')videos();if(v==='bac')BACM.montre(b);if(v==='bepc3'||v==='bepc4')BEPCM[v](b);if(v==='concours')concours(CONC[b]?b:'bepc');if(v==='classe')classe(b);if(v==='lire')cahier(b);
   const ch=CHAPS.find(c=>c.id===v);ch?.montre(b);
   if(v==='trigo'){const t=['qcm','exos'].includes(b)?b:'cours';for(const k of['cours','qcm','exos']){$('#g3-'+k).hidden=k!==t;const l=$(`[data-t3=${k}]`);k===t?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current')}}
-  const tab={pdf:/cahier/.test(h)?'cahiers':/bepc|bac-d|cours\/bac|LMN|EXC|متياز|%D9%85%D8%AA%D9%8A%D8%A7%D8%B2/i.test(h)?'concours':'classes',classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours',bac:'concours'}[v]||(ch?'classes':v);
+  const tab={pdf:/cahier/.test(h)?'cahiers':/bepc|bac-d|cours\/bac|LMN|EXC|متياز|%D9%85%D8%AA%D9%8A%D8%A7%D8%B2/i.test(h)?'concours':'classes',classe:'classes',trigo:'classes',complexes:'classes',lire:'cahiers',film:'videos',sujets:'concours',bac:'concours',bepc3:'concours',bepc4:'concours'}[v]||(ch?'classes':v);
   $$('[data-nav]').forEach(l=>l.dataset.nav===tab?l.setAttribute('aria-current','page'):l.removeAttribute('aria-current'));
   if(h==='classes'||h==='c-5cd'||h==='c-6cd')$('#classes').scrollIntoView();else if(cur!==h&&a!=='sujets'&&!(a==='concours'&&cur?.startsWith('concours')))scrollTo(0,0);cur=h;if(a!=='pdf')venu=h;
 }

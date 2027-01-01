@@ -77,7 +77,7 @@ const ANIM={escalier,tangente,dichotomie,...OUTILS};
 // Contenu des cahiers, chargé une seule fois par classe
 const attente={};
 const charge=async C=>{
-  await(attente[C.f]??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`lecons-${C.f}.js?v=34`;s.onload=ok;s.onerror=()=>{delete attente[C.f];s.remove();ko()};document.head.append(s)}));
+  await(attente[C.f]??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`lecons-${C.f}.js?v=35`;s.onload=ok;s.onerror=()=>{delete attente[C.f];s.remove();ko()};document.head.append(s)}));
   const L=LECONS[C.f],D=JSON.parse(JSON.stringify(L.ch[C.n]).replace(/\\u0002(\d+)\\u0003/g,(_,k)=>`<img class='fi' alt='رسم' data-fi='${k}'>`));
   Object.assign(C,D);if(window.TRAD)for(const x of C.cours)TRAD[x.ar.replace(/[\u2066-\u2069]/g,'')]=x.arf};
 const figures=s=>$$('[data-fi]',s).forEach(i=>{const g=LECONS[i.closest('[data-f]').dataset.f].fig[i.dataset.fi];const w=parseFloat(g.match(/width="([\d.]+)/)[1])*1.5;i.width=Math.round(w);if(w>600){const d=document.createElement('div');d.className='tw';i.replaceWith(d);d.append(i);i.style.cssText='max-width:none;width:560px'}i.removeAttribute('data-fi');i.src='data:image/svg+xml,'+encodeURIComponent(g)});
