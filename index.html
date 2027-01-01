@@ -69,7 +69,7 @@ header nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--or)}
 #v-lire .top,#v-videos .top,#v-film .top,#v-cahiers .top{padding-block:28px}.pgs{display:grid;gap:18px;max-width:760px;margin:28px auto 0}.pgs img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 </style>
 <div class="w sec" id="classes"><h2>اختر قسمك</h2><p>لكل قسم فصوله ودفتره.</p><nav class="cl" id="cls" aria-label="الأقسام"></nav></div>
-<div class="w sec" style="padding-top:0"><h2>فضاء الطلاب</h2><p>سجل لتصل إلى نتائجك وحلول الدفاتر.</p><div class="acts" style="margin-top:18px"><a class="btn" href="eleves.html">التسجيل والدخول</a></div></div>
+<div class="w sec" style="padding-top:0"><h2>فضاء الطلاب</h2><p>اختبر مستواك، وخذ نصائح تناسبك، واربح شهادة باسمك.</p><div class="acts" style="margin-top:18px"><a class="btn" href="eleves.html">التسجيل والدخول</a><a class="btn b2" href="#niveau">اختبر مستواك</a></div></div>
 <div class="w sec" style="padding-top:0"><h2>الفيديوهات</h2><p>شروح قصيرة لقواعد الرياضيات.</p><div class="vl" id="vh"></div></div>
 <div class="w sec" style="padding-top:0"><h2>دفاتر الرياضيات</h2><p>مجانية للتنزيل PDF.</p><nav class="cov" id="cov" aria-label="الدفاتر"></nav></div>
 <style>
@@ -137,9 +137,15 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 <section id="v-cahiers" hidden><div class="top"><div class="w"><h1>دفاتر الرياضيات</h1><p>نزّل الدفتر كاملًا مجانًا، أو اضغط على الغلاف لقراءة فصله الأول.</p></div></div><div class="w sec"><nav class="cov g" id="cov2" aria-label="كل الدفاتر"></nav><div id="pdfs"></div></div></section>
 <section id="v-pdf" hidden></section>
 <section id="v-installer" hidden><div class="top"><div class="w"><h1>ثبّت التطبيق</h1><p>أيقونة على شاشة هاتفك، والدروس تعمل دون إنترنت بعد أول زيارة.</p></div></div><div class="w sec"><button class="btn" type="button" id="bi" hidden>ثبّت الآن</button><p id="biok" hidden>تم التثبيت. ابحث عن الأيقونة على شاشة هاتفك.</p><div class="ins"><div><h2>أندرويد</h2><ol><li>افتح الموقع في Chrome.</li><li>اضغط النقاط الثلاث ⋮ في الأعلى.</li><li>اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li></ol></div><div><h2>آيفون</h2><ol><li>افتح الموقع في Safari.</li><li>اضغط زر المشاركة.</li><li>اختر «إضافة إلى الشاشة الرئيسية».</li></ol></div></div><p style="margin-top:20px;color:var(--mut)">الفيديوهات وتنزيل ملفات PDF تحتاج إلى الإنترنت.</p></div></section>
-<section id="v-bac" hidden></section><section id="v-bepc3" hidden></section><section id="v-bepc4" hidden></section>
+<section id="v-bac" hidden></section><section id="v-bepc3" hidden></section><section id="v-bepc4" hidden></section><section id="v-route6" hidden></section><section id="v-niveau" hidden></section>
 <style>
-:is(#v-bac,#v-bepc3,#v-bepc4) .top{padding-block:28px}:is(#v-bac,#v-bepc3,#v-bepc4) .top p{margin-top:6px}.by button:disabled{opacity:.55;cursor:default;box-shadow:none}.cc a:last-child:nth-child(odd){grid-column:1/-1}
+.c6{display:inline-block;background:var(--deep);color:#fff;border-radius:7px;padding:0 9px;font-size:14px;font-weight:700}
+.rp p{font-size:19px}.rp p b{font-size:40px;line-height:1.1}.rp u{display:block;height:12px;border-radius:8px;background:var(--line);margin-top:8px;overflow:hidden;text-decoration:none}.rp i{display:block;height:100%;background:var(--or);border-radius:8px}
+.rt{list-style:none;margin:30px 0 24px;padding:0;display:grid;gap:34px;max-width:720px}.rt h2{font-size:21px;margin-bottom:14px}.rs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative}.rs::before{content:"";position:absolute;top:27px;inset-inline:12.5%;height:5px;background:var(--line);border-radius:4px}
+.rs button{position:relative;border:0;background:none;padding:0;display:grid;justify-items:center;align-content:start;gap:4px;min-height:104px}.rs span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:23px;font-weight:700;background:var(--bg);border:4px solid var(--line);color:var(--mut)}.rs svg{width:28px;height:28px}.rs b{font-size:16px;line-height:1.4}.rs small{font-size:14.5px;color:var(--mut);direction:ltr;min-height:20px}
+.rs .ici span{border-color:var(--or);color:var(--ink)}.rs .ok span{background:var(--ok);border-color:var(--ok);color:var(--bg)}.rs button:disabled{cursor:default}.rs button:disabled b{color:var(--mut);font-weight:500}.rs .ici:hover span{background:var(--or);color:#1d1204}.rb{margin-top:12px}
+.nv .a button[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}.rvq{border-top:1px solid var(--line);padding-block:14px}.rvq p{margin-bottom:6px}.b4{margin-top:16px}.rv{margin-top:10px}.rv summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--ort)}.bt .rv summary{direction:rtl}html[lang=fr] .bt .rv summary{direction:ltr}.bq .rv summary{color:inherit;display:block;padding-block:8px}.rn{display:block;font-weight:500;max-width:440px}.rn input{display:block;width:100%;margin-top:6px;font:inherit;color:inherit;min-height:50px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}.rc{display:block;width:100%;max-width:440px;height:auto;margin-block:20px;border-radius:14px}
+:is(#v-bac,#v-bepc3,#v-bepc4,#v-route6,#v-niveau) .top{padding-block:28px}:is(#v-bac,#v-bepc3,#v-bepc4,#v-route6,#v-niveau) .top p{margin-top:6px}.by button:disabled{opacity:.55;cursor:default;box-shadow:none}.cc a:last-child:nth-child(odd){grid-column:1/-1}
 .bq{background:var(--soft);border-radius:18px;padding:20px;margin-bottom:34px}.bq p{margin-block:8px 16px}.am{color:var(--mut);font-size:15px;margin-top:12px}
 .b3{list-style:none;margin:0 0 34px;padding:0;counter-reset:z;display:grid;gap:14px}.b3 li{position:relative;padding-inline-start:54px;min-height:44px}.b3 li::before{counter-increment:z;content:counter(z);position:absolute;inset-inline-start:0;top:3px;width:40px;height:40px;border-radius:50%;background:var(--or);color:#1d1204;font-weight:700;display:grid;place-items:center}.b3 b,.b3 span{display:block}.b3 span{color:var(--mut)}@media(min-width:760px){.b3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .bc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bc>*{min-height:46px;padding:6px 16px;border-radius:12px;border:2px solid var(--line);background:none;display:inline-flex;align-items:center;gap:8px;font-weight:500}.bc [aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}.bc [aria-pressed=true]::before{content:"✓"}.bc>span{border-style:dashed;color:var(--mut)}.bc small{font-size:13px}
@@ -161,30 +167,33 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 <style>footer{background:var(--deep2);color:#d6e8ec}footer .w{padding-block:30px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}footer b{color:#fff;display:block}</style>
 <footer><div class="w"><div><b>أكاديمية الغيلاني للرياضيات</b>إعداد الأستاذ <bdi>Prof Abdi Elghaylani</bdi></div><div>عندك سؤال؟ واتساب <a href="https://wa.me/22227144303" dir="ltr">27144303</a><br><a data-part href="#">شارك الموقع مع زميلك</a></div></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="connexion.js?v=35"></script>
-<script src="complexes-cours.js?v=35"></script>
-<script src="complexes-bac.js?v=35"></script>
-<script src="complexes-type.js?v=35"></script>
-<script src="sujets-bac-d.js?v=35"></script>
-<script src="app.js?v=35"></script>
-<script src="trigo-3as.js?v=35"></script>
-<script src="videos.js?v=35"></script>
-<script src="suites-7d.js?v=35"></script>
-<script src="fonctions-7d.js?v=35"></script>
-<script src="chapitres-3as.js?v=35"></script>
-<script src="chapitres-4as.js?v=35"></script>
-<script src="outils.js?v=35"></script>
-<script src="chapitres-5.js?v=35"></script>
-<script src="suites-6.js?v=35"></script>
-<script src="cours-7d.js?v=35"></script>
-<script src="chapitres-6.js?v=35"></script>
-<script src="lecons.js?v=35"></script>
-<script src="chapitre.js?v=35"></script>
-<script src="epreuve.js?v=35"></script>
-<script src="bac.js?v=35"></script>
-<script src="bepc.js?v=35"></script>
-<script src="lecteur.js?v=35"></script>
-<script src="academie.js?v=35"></script>
-<script src="langue.js?v=35"></script>
-<script src="compteur.js?v=35"></script>
+<script src="connexion.js?v=37"></script>
+<script src="complexes-cours.js?v=37"></script>
+<script src="complexes-bac.js?v=37"></script>
+<script src="complexes-type.js?v=37"></script>
+<script src="sujets-bac-d.js?v=37"></script>
+<script src="app.js?v=37"></script>
+<script src="trigo-3as.js?v=37"></script>
+<script src="videos.js?v=37"></script>
+<script src="suites-7d.js?v=37"></script>
+<script src="fonctions-7d.js?v=37"></script>
+<script src="chapitres-3as.js?v=37"></script>
+<script src="chapitres-4as.js?v=37"></script>
+<script src="outils.js?v=37"></script>
+<script src="chapitres-5.js?v=37"></script>
+<script src="suites-6.js?v=37"></script>
+<script src="cours-7d.js?v=37"></script>
+<script src="chapitres-6.js?v=37"></script>
+<script src="lecons.js?v=37"></script>
+<script src="chapitre.js?v=37"></script>
+<script src="resultats.js?v=37"></script>
+<script src="epreuve.js?v=37"></script>
+<script src="bac.js?v=37"></script>
+<script src="bepc.js?v=37"></script>
+<script src="route6.js?v=37"></script>
+<script src="niveau.js?v=37"></script>
+<script src="lecteur.js?v=37"></script>
+<script src="academie.js?v=37"></script>
+<script src="langue.js?v=37"></script>
+<script src="compteur.js?v=37"></script>
 </body></html>

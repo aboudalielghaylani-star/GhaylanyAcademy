@@ -72,12 +72,13 @@ function dichotomie(el){
   el.addEventListener('click',e=>{if(e.target.closest('[data-p]')){const m=(a+b)/2;f(m)<0?a=m:b=m;n++}else if(e.target.closest('[data-z]')){a=0;b=1;n=0}else return;draw()});
   draw();
 }
+window.CHARGE=c=>charge(c);window.FIGURES=z=>figures(z);
 const ANIM={escalier,tangente,dichotomie,...OUTILS};
 
 // Contenu des cahiers, chargé une seule fois par classe
 const attente={};
 const charge=async C=>{
-  await(attente[C.f]??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`lecons-${C.f}.js?v=35`;s.onload=ok;s.onerror=()=>{delete attente[C.f];s.remove();ko()};document.head.append(s)}));
+  await(attente[C.f]??=new Promise((ok,ko)=>{const s=document.createElement('script');s.src=`lecons-${C.f}.js?v=37`;s.onload=ok;s.onerror=()=>{delete attente[C.f];s.remove();ko()};document.head.append(s)}));
   const L=LECONS[C.f],D=JSON.parse(JSON.stringify(L.ch[C.n]).replace(/\\u0002(\d+)\\u0003/g,(_,k)=>`<img class='fi' alt='رسم' data-fi='${k}'>`));
   Object.assign(C,D);if(window.TRAD)for(const x of C.cours)TRAD[x.ar.replace(/[\u2066-\u2069]/g,'')]=x.arf};
 const figures=s=>$$('[data-fi]',s).forEach(i=>{const g=LECONS[i.closest('[data-f]').dataset.f].fig[i.dataset.fi];const w=parseFloat(g.match(/width="([\d.]+)/)[1])*1.5;i.width=Math.round(w);if(w>600){const d=document.createElement('div');d.className='tw';i.replaceWith(d);d.append(i);i.style.cssText='max-width:none;width:560px'}i.removeAttribute('data-fi');i.src='data:image/svg+xml,'+encodeURIComponent(g)});
@@ -104,11 +105,11 @@ function batir(C){
   const go=k=>document.getElementById(`${id}-s-${k}`).scrollIntoView({behavior:calme?'auto':'smooth'});
   $('.toc',s).addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)go(b.dataset.s)});
 
-  const qz=$('.qz',s);let qi=0,res=[];
+  const qz=$('.qz',s);let qi=0,res=[],dit;
   const dots=()=>`<div class="dots" aria-hidden="true">${Q.map((_,i)=>`<i class="${res[i]===undefined?'':res[i]?'g':'m'}"></i>`).join('')}</div>`;
   const quiz=()=>{
     if(qi>=Q.length){
-      const n=res.filter(Boolean).length,rev=[...new Set(Q.filter((_,i)=>!res[i]).map(q=>q.s))],note=n*20/Q.length;if(n>st.q){st.q=n;save()}
+      const n=res.filter(Boolean).length,rev=[...new Set(Q.filter((_,i)=>!res[i]).map(q=>q.s))],note=n*20/Q.length;if(dit!==res){dit=res;window.NOTER?.('quiz',id,note,{[C.fr]:[n,Q.length,id]})}if(n>st.q){st.q=n;save()}
       qz.innerHTML=dots()+`<h2>نتيجتك</h2><p class="sc">${note}/20</p><p>${n===Q.length?'ممتاز، كل الأجوبة صحيحة.':n>=.7*Q.length?'جيد. راجع ما أخطأت فيه، ثم انتقل إلى التمارين.':'راجع الدرس أولًا، ثم أعد المحاولة.'}</p>${rev.length?`<p style="margin-top:14px">للمراجعة:</p><div class="acts" style="margin-top:8px">${rev.map(k=>`<button class="btn b2" type="button" data-r="${k}">${tx(cours.find(c=>c.id===k).fr)}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:24px"><a class="btn" href="#${id}-type">التمارين</a><button class="btn b2" type="button" data-again>أعد الاختبار</button></div>${envoi(C.fr,C.cl,`${note}/20`)}`;remplir(qz);return}
     const q=Q[qi];
     qz.innerHTML=dots()+`<p class="n">السؤال ${qi+1} من ${Q.length}</p><div class="q fr">${tx(q.q)}</div><div class="a">${q.a.map((a,i)=>`<button type="button" data-a="${i}">${tx(a)}</button>`).join('')}</div><div aria-live="polite" class="fbk"></div>`;

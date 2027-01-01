@@ -48,8 +48,8 @@ const R=[
 [/^(\d+) صفح(?:ة|ات)$/,'$1 pages'],[/^غلاف دفتر الرياضيات (.+)$/,'Couverture du cahier de maths $1'],[/^دفتر الرياضيات (.+)$/,'Cahier de maths $1'],[/^فصول (.+)$/,'Chapitres $1'],[/^واتساب (\d+)$/,'WhatsApp $1'],[/^السؤال (\d+) من (\d+)$/,'Question $1 sur $2'],[/^صفحة (\d+) من المعاينة$/,'Page $1 de l\'extrait'],
 [/^أنجزت (\d+)% من الفصل: أفضل نتيجة (\d+) من (\d+)، و(\d+) من (\d+) تمارين(?: باك)?$/,'$1 % du chapitre : meilleur résultat $2 sur $3, exercices $4 sur $5'],
 [/^ستُضاف فصول (.+) هنا حسب المقرر.*$/,'Les chapitres de $1 seront ajoutés ici selon le programme. Pour une question, écris au professeur sur WhatsApp.'],
-[/^(\d+) صفحة\. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا\.$/,'$1 pages. Lis ici le premier chapitre, ou télécharge le cahier complet gratuitement.'],...window.BACM?.r||[],...window.BEPCM?.r||[]];
-Object.assign(T,window.BACM?.t,window.BEPCM?.t);
+[/^(\d+) صفحة\. اقرأ هنا الفصل الأول، أو نزّل الدفتر كاملًا مجانًا\.$/,'$1 pages. Lis ici le premier chapitre, ou télécharge le cahier complet gratuitement.'],...window.BACM?.r||[],...window.BEPCM?.r||[],...window.ROUTE6?.r||[],...window.NIVEAU?.r||[]];
+Object.assign(T,window.BACM?.t,window.BEPCM?.t,window.ROUTE6?.t,window.NIVEAU?.t);
 const AR=/[\u0600-\u06ff]/, vu=new WeakMap(), at=new WeakMap();
 const tr=s=>{const k=s.replace(/[\u200e\u200f\u2066-\u2069]/g,'').trim();if(T[k])return T[k];for(const[r,v]of R)if(r.test(k))return k.replace(r,v);return k==='،'?',':null};
 let L='ar';try{if(localStorage.getItem('ghaylani-langue')==='fr')L='fr'}catch{}

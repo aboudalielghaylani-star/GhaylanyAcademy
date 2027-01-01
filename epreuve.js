@@ -6,14 +6,14 @@ const duree=t=>Math.min(c.max||999,Math.max(5,Math.round(t*c.min/5)*5)),heures=m
 let st={ch:L,best:{},en:null};try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 const qui=()=>{try{return localStorage.getItem('ghaylani-prof')?'actif':localStorage.getItem('ghaylani-eleve')}catch{}};
-const libre=y=>y===c.ans[0]||qui()==='actif'||(qui()==='attente'&&y===c.ans[1]);
+const libre=y=>c.libre?c.libre(y,qui()):y===c.ans[0]||qui()==='actif'||(qui()==='attente'&&y===c.ans[1]);
 const tri=C=>C.slice().sort((a,b)=>L.indexOf(a)-L.indexOf(b)),cle=(y,C)=>y+tri(C).join(c.sep||'');
 const reste=()=>{const e=st.en;return Math.max(0,e.fin?e.fin-Date.now():e.reste)};
 const hms=ms=>{const t=Math.ceil(ms/1000);return[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
 let tic;
-const H=(a,b)=>`<div class="top"><div class="w"><h1>${a}</h1><p>${b}</p></div></div>`,haut=()=>scrollTo(0,0),nom=y=>`${c.mot} <bdi>${y}</bdi>`;
+const H=(a,b)=>`<div class="top"><div class="w"><h1>${a}</h1><p>${b}</p></div></div>`,haut=()=>scrollTo(0,0),nom=y=>c.nom?.(y)??`${c.mot} <bdi>${y}</bdi>`;
 function choix(){
-  clearInterval(tic);const q=qui(),en=st.en;
+  clearInterval(tic);if(c.accueil)return c.accueil(s,st,save);const q=qui(),en=st.en;
   s.innerHTML=H(c.titre,c.sous)+`<div class="w sec">
 <ol class="b3"><li><b>حل الموضوع بالعداد</b><span>${c.jour}</span></li><li><b>افتح الحل وصحح لنفسك</b><span>سؤالا بعد سؤال، مع سلم التنقيط.</span></li><li><b>اعرف نقطتك من 20</b><span>والدرس الذي عليك مراجعته.</span></li></ol>
 ${en?`<div class="bq"><p><b>${c.reprise} <bdi>${en.y}</bdi></b></p><div class="acts"><button class="btn" data-x="suite">أكمل</button><button class="btn b2" data-x="quitte">ألغه</button></div></div>`:''}
@@ -46,24 +46,25 @@ function note(){
   clearInterval(tic);const e=st.en,E=exos(),pt=b=>somme(feuilles(b.q),f=>f.p*e.n[f.k]),sur=Math.round(somme(E,pt)/somme(E,b=>b.tot)*80)/4;
   const T={};E.forEach(b=>feuilles(b.q).forEach(f=>{const x=T[f.h]??=[0,0];x[0]+=f.p*e.n[f.k];x[1]+=f.p}));
   const fa=Object.entries(T).map(([k,[a,b]])=>[k,a/b]).filter(x=>x[1]<.7).sort((a,b)=>a[1]-b[1]).slice(0,3);
-  const id=cle(e.y,e.ch);if(!(st.best[id]>=sur)){st.best[id]=sur;save()}
-  const suiv=c.ans.find(y=>y!==e.y&&st.best[cle(y,e.ch)]==null&&c.exos(y,e.ch).length);
+  const id=cle(e.y,e.ch);if(!(st.best[id]>=sur))st.best[id]=sur;
+  if(e.dit!==sur){e.dit=sur;window.NOTER?.(c.id,e.y,sur,Object.fromEntries(Object.entries(T).map(([k,v])=>[c.th[k][0],[...v,c.th[k][1]]])))}save();
+  const suiv=c.suite?null:c.ans.find(y=>y!==e.y&&st.best[cle(y,e.ch)]==null&&c.exos(y,e.ch).length);
   s.innerHTML=H('نقطتك',nom(e.y))+`<div class="w sec qz"><p class="sc">${vir(sur)}/20</p><p>${sur>=16?'ممتاز. أنت جاهز في هذه الدروس.':sur>=12?c.encore:sur>=10?'فوق المعدل. المراجعة المركزة سترفع نقطتك.':'هذه بداية. راجع الدروس أدناه ثم أعد المحاولة.'}</p>
 <div class="bb">${E.map(b=>`<div><span><bdi>${b.nom||'Exercice '+b.n}</bdi></span><u><i style="width:${Math.round(pt(b)/b.tot*100)}%"></i></u><b>${vir(pt(b))}/${vir(b.tot)}</b></div>`).join('')}</div>
 ${fa.length?`<h2>راجع هذا أولا</h2><ul class="chl">${fa.map(([k,v])=>`<li><a href="#${c.th[k][1]}"><span class="fr">${c.th[k][0]}</span><i>${Math.round(v*100)}%</i></a></li>`).join('')}</ul>`:'<p style="margin-top:20px"><b>لا توجد نقطة ضعف ظاهرة. واصل هكذا.</b></p>'}
-<div class="acts" style="margin-top:26px">${suiv!=null?`<button class="btn" data-y="${suiv}">${c.essaie} ${suiv}</button>`:''}<button class="btn b2" data-x="corr">ارجع إلى الحل</button><button class="btn b2" data-x="quitte">${c.tous}</button></div>${envoi(c.titre+' '+e.y,c.classe,vir(sur)+'/20')}</div>`;remplir(s);
+${c.suite?.(e.y,sur)||''}<div class="acts" style="margin-top:26px">${suiv!=null?`<button class="btn" data-y="${suiv}">${c.essaie} ${suiv}</button>`:''}<button class="btn b2" data-x="corr">ارجع إلى الحل</button><button class="btn b2" data-x="quitte">${c.tous}</button></div>${envoi(c.court?.(e.y)??c.titre+' '+e.y,c.classe,vir(sur)+'/20')}</div>`;remplir(s);
 }
 function vue(){const e=st.en;
   if(!e||!c.ans.includes(e.y))return choix();
   if(e.et==='sujet')return sujet();
   if(!libre(e.y))return porte();
   e.et==='note'&&fait()[0]===fait()[1]?note():corrige()}
-const debut=y=>{const ch=tri(st.ch),t=somme(c.exos(y,ch),b=>b.tot);st.en={y,ch,et:'sujet',n:{},reste:0,fin:Date.now()+duree(t)*6e4};save();sujet();haut()};
+const debut=y=>{const ch=tri(st.ch),t=somme(c.exos(y,ch),b=>b.tot);st.en={y,ch,et:'sujet',n:{},reste:0,fin:Date.now()+(c.mn?.(y,ch)??duree(t))*6e4};save();sujet();haut()};
 const chs=C=>{st.ch=C;save();const Y=scrollY;choix();scrollTo(0,Y)};
 s.addEventListener('click',ev=>{const z=x=>ev.target.closest(x),b=z('[data-ch]'),y=z('[data-y]'),n=z('[data-n]'),x=z('[data-x]')?.dataset.x,e=st.en;
-  if(b){const k=b.dataset.ch,C=st.ch.includes(k)?st.ch.filter(v=>v!==k):[...st.ch,k];if(C.length||c.tout)chs(C)}
+  if(b){const k=b.dataset.ch,C=st.ch.includes(k)?st.ch.filter(v=>v!==k):[...st.ch,k];if(c.un)chs([k]);else if(C.length||c.tout)chs(C)}
   else if(x==='tout')chs(L);else if(x==='rien')chs([]);
-  else if(y){if(e&&e.et!=='note'&&!confirm(fr()?'Abandonner le sujet en cours ?':'هل تترك الموضوع الذي لم يكتمل؟'))return;debut(+y.dataset.y)}
+  else if(y){if(e&&e.et!=='note'&&!confirm(fr()?'Abandonner le sujet en cours ?':'هل تترك الموضوع الذي لم يكتمل؟'))return;debut(c.ans.find(a=>String(a)===y.dataset.y))}
   else if(n){const k=n.dataset.n;e.n[k]=+n.dataset.v;save();$$(`[data-n="${k}"]`,s).forEach(v=>v.setAttribute('aria-pressed',v===n));const[a,t]=fait();$('.av',s).textContent=`${a}/${t}`;$$('[data-x=note]',s).forEach(v=>v.disabled=a<t)}
   else if(x==='suite'){vue();haut()}
   else if(x==='quitte'){st.en=null;save();choix();haut()}

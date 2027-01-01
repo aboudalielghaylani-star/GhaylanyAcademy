@@ -89,10 +89,10 @@ const goS=id=>$('#s-'+id)?.scrollIntoView({behavior:calm?'auto':'smooth'});
 $('#toc').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)goS(b.dataset.s)});
 
 // QCM
-const qz=$('#t-qcm');let qi=0,res=[];
+const qz=$('#t-qcm');let qi=0,res=[],ditq;
 const dots=()=>`<div class="dots" aria-hidden="true">${QCM.map((_,i)=>`<i class="${res[i]===undefined?'':res[i]?'g':'m'}"></i>`).join('')}</div>`;
 function quiz(){
-  if(qi>=QCM.length){const n=res.filter(Boolean).length;if(n>st.qcm){st.qcm=n;save()}
+  if(qi>=QCM.length){const n=res.filter(Boolean).length;if(ditq!==res){ditq=res;window.NOTER?.('quiz','complexes',2*n,{'Nombres complexes':[n,QCM.length,'complexes']})}if(n>st.qcm){st.qcm=n;save()}
     const rev=[...new Set(QCM.filter((_,i)=>!res[i]).map(q=>q.s))];
     qz.innerHTML=dots()+`<h2>نتيجتك</h2><p class="sc">${n}/${QCM.length}</p><p>${n===QCM.length?'ممتاز، كل الأجوبة صحيحة. انتقل إلى تمارين الباك.':n>=7?'جيد. راجع ما أخطأت فيه، ثم انتقل إلى تمارين الباك.':'راجع الدرس أولًا، ثم أعد المحاولة.'}</p>${rev.length?`<p style="margin-top:14px">للمراجعة:</p><div class="acts" style="margin-top:8px">${rev.map(s=>`<button class="btn b2" type="button" data-r="${s}">${tx(COURS.find(c=>c.id===s).fr)}</button>`).join('')}</div>`:''}<div class="acts" style="margin-top:24px"><a class="btn" href="#complexes-bac">تمارين الباك</a><button class="btn b2" type="button" data-again>أعد الاختبار</button></div>${envoi('Nombres complexes','7D',`${n}/${QCM.length}`)}`;remplir(qz);return}
   const q=QCM[qi];
