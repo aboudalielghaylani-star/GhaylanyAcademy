@@ -147,5 +147,5 @@ function show(){
 }
 addEventListener('hashchange',show);
 $$('[data-plan]').forEach(plan);quiz();years();sujet();types();type();prog();show();
-window.GH={$,$$,tx,corps,envoi,remplir,erreur,snap:()=>({qi,res,yr}),back:d=>{if(d?.res){qi=d.qi;res=d.res;yr=d.yr;quiz();years();sujet()}}};
+window.GH={$,$$,tx,fig,corps,envoi,remplir,erreur,snap:()=>({qi,res,yr}),back:d=>{if(d?.res){qi=d.qi;res=d.res;yr=d.yr;quiz();years();sujet()}}};
 }
