@@ -69,6 +69,7 @@ header nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--or)}
 #v-lire .top,#v-videos .top,#v-film .top,#v-cahiers .top{padding-block:28px}.pgs{display:grid;gap:18px;max-width:760px;margin:28px auto 0}.pgs img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
 </style>
 <div class="w sec" id="classes"><h2>اختر قسمك</h2><p>لكل قسم فصوله ودفتره.</p><nav class="cl" id="cls" aria-label="الأقسام"></nav></div>
+<div class="w sec" style="padding-top:0" id="info"><h2>المعلوماتية</h2><p>العروض والخوارزميات والشبكات والبريد الإلكتروني.</p><nav class="cl" id="tcls" aria-label="أقسام المعلوماتية"></nav></div>
 <div class="w sec" style="padding-top:0"><h2>فضاء الطلاب</h2><p>اختبر مستواك، وخذ نصائح تناسبك، واربح شهادة باسمك.</p><div class="acts" style="margin-top:18px"><a class="btn" href="eleves.html">التسجيل والدخول</a><a class="btn b2" href="#niveau">اختبر مستواك</a></div></div>
 <div class="w sec" style="padding-top:0"><h2>الفيديوهات</h2><p>شروح قصيرة لقواعد الرياضيات.</p><div class="vl" id="vh"></div><div class="acts" style="margin-top:18px"><a class="btn" href="https://www.youtube.com/@%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9_%D8%A7%D9%84%D8%BA%D9%8A%D9%84%D8%A7%D9%86%D9%8A_%D9%84%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A7%D8%AA?sub_confirmation=1" target="_blank" rel="noopener">اشترك في القناة</a><a class="btn b2" href="#videos">كل الفيديوهات</a></div></div>
 <div class="w sec" style="padding-top:0"><h2>دفاتر الرياضيات</h2><p>مجانية للتنزيل PDF.</p><nav class="cov" id="cov" aria-label="الدفاتر"></nav></div>
@@ -76,7 +77,7 @@ header nav a[aria-current]{box-shadow:inset 0 -3px 0 var(--or)}
 .ys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px}.ys a{display:grid;place-items:center;min-height:56px;border-radius:12px;font-weight:700;font-size:18px;text-decoration:none;border:2px solid var(--line)}.ys a:hover{border-color:var(--or)}.ys a[aria-current]{background:var(--deep);border-color:var(--deep);color:#fff}
 .band{background:var(--deep);color:#fff}.band .sec h2+p{color:#d6e8ec}.band .ys a{border-color:#4b7f8d}.band .ys a:hover{background:#17566a}
 </style>
-<div class="band"><div class="w sec"><h2>المسابقات</h2><p>نماذج السنوات السابقة، PDF مجاني للتنزيل.</p><nav class="cc" aria-label="المسابقات"><a href="#concours-bepc"><b>BEPC</b><span>ابريفه</span></a><a href="#concours-bepc3"><b>BEPC</b><span>3AS مقترحة</span></a><a href="#concours-bac"><b>BAC</b><span>باكلوريا D</span></a><a href="#concours-lmn"><b>LMN</b><span>الثانوية العسكرية</span></a><a href="#concours-exc"><b style="font-size:min(30px,5.6vw);line-height:37.5px">Excellence</b><span>الامتياز</span></a><a href="#concours-oly"><b style="font-size:min(27px,5vw);line-height:37.5px">Olympiades</b><span>أولمبياد 4AS</span></a></nav></div></div>
+<div class="band"><div class="w sec"><h2>المسابقات</h2><p>نماذج السنوات السابقة، PDF مجاني للتنزيل.</p><nav class="cc" aria-label="المسابقات"><a href="#concours-bepc"><b>BEPC</b><span>ابريفه</span></a><a href="#concours-bepc3"><b>BEPC</b><span>3AS مقترحة</span></a><a href="#concours-bac"><b>BAC D</b><span>باكلوريا العلوم</span></a><a href="#concours-bacc"><b>BAC C</b><span>باكلوريا الرياضيات</span></a><a href="#concours-lmn"><b>LMN</b><span>الثانوية العسكرية</span></a><a href="#concours-exc"><b style="font-size:min(30px,5.6vw);line-height:37.5px">Excellence</b><span>الامتياز</span></a><a href="#concours-oly"><b style="font-size:min(27px,5vw);line-height:37.5px">Olympiades</b><span>أولمبياد 4AS</span></a></nav></div></div>
 <div class="app" id="app"><div class="w sec"><h2>الموقع على شاشة هاتفك</h2><p>يعمل على أندرويد وآيفون، وتقرأ الدروس دون إنترنت بعد أول زيارة.</p><div class="acts"><a class="btn" href="#installer">ثبّت التطبيق</a><a class="btn b2" data-part href="#">شارك مع زميلك</a></div></div></div>
 </section>
 <section id="v-complexes" hidden>
@@ -158,7 +159,7 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 .be :not(.katex-display)>.katex .base{padding-block:3px}.op{border-collapse:collapse;margin:14px auto;direction:ltr}.op td,.op th{border:1px solid var(--line);min-width:42px;padding:7px 10px;text-align:center}
 .bf summary{direction:rtl}.bt td,.bt th{overflow-wrap:normal;padding:8px 9px}.bb{margin-block:22px;display:grid;gap:12px}.bb div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.bb u{grid-column:1/-1;grid-row:2;height:12px;border-radius:6px;background:var(--line);overflow:hidden}.bb u i{display:block;height:100%;background:var(--or)}.bb b{direction:ltr}
 </style>
-<section id="v-concours" hidden><div class="top"><div class="w"><h1>المسابقات</h1><p>مواضيع الرياضيات للسنوات السابقة. التنزيل مجاني.</p><nav class="cc" aria-label="اختر المسابقة"><a href="#concours-bepc" data-c="bepc"><b>BEPC</b><span>ابريفه</span></a><a href="#concours-bepc3" data-c="bepc3"><b>BEPC</b><span>3AS مقترحة</span></a><a href="#concours-bac" data-c="bac"><b>BAC</b><span>باكلوريا D</span></a><a href="#concours-lmn" data-c="lmn"><b>LMN</b><span>الثانوية العسكرية</span></a><a href="#concours-exc" data-c="exc"><b style="font-size:min(30px,5.6vw);line-height:37.5px">Excellence</b><span>الامتياز</span></a><a href="#concours-oly" data-c="oly"><b style="font-size:min(27px,5vw);line-height:37.5px">Olympiades</b><span>أولمبياد 4AS</span></a></nav></div></div><div class="w sec" id="conc"></div></section>
+<section id="v-concours" hidden><div class="top"><div class="w"><h1>المسابقات</h1><p>مواضيع الرياضيات للسنوات السابقة. التنزيل مجاني.</p><nav class="cc" aria-label="اختر المسابقة"><a href="#concours-bepc" data-c="bepc"><b>BEPC</b><span>ابريفه</span></a><a href="#concours-bepc3" data-c="bepc3"><b>BEPC</b><span>3AS مقترحة</span></a><a href="#concours-bac" data-c="bac"><b>BAC D</b><span>باكلوريا العلوم</span></a><a href="#concours-bacc" data-c="bacc"><b>BAC C</b><span>باكلوريا الرياضيات</span></a><a href="#concours-lmn" data-c="lmn"><b>LMN</b><span>الثانوية العسكرية</span></a><a href="#concours-exc" data-c="exc"><b style="font-size:min(30px,5.6vw);line-height:37.5px">Excellence</b><span>الامتياز</span></a><a href="#concours-oly" data-c="oly"><b style="font-size:min(27px,5vw);line-height:37.5px">Olympiades</b><span>أولمبياد 4AS</span></a></nav></div></div><div class="w sec" id="conc"></div></section>
 <section id="v-trigo" hidden><div class="top"><div class="w"><h1 class="fr">Trigonométrie</h1><p>قسم 3AS، الفصل العاشر</p><div class="bar"><i id="pg3"></i></div><p id="pgt3"></p><nav class="tabs" aria-label="أقسام الفصل"><a href="#trigo" data-t3="cours">الدرس</a><a href="#trigo-qcm" data-t3="qcm">اختبر نفسك</a><a href="#trigo-exos" data-t3="exos">تمارين</a></nav></div></div>
 <div class="w cours" id="g3-cours"><nav class="toc" id="toc3" aria-label="محتوى الدرس"></nav><div><div class="plan" data-tri id="tri1"></div><div id="les3"></div><div class="next"><a class="btn" href="#trigo-qcm">انتهيت من الدرس، اختبر نفسك</a></div></div></div>
 <div class="w qz" id="g3-qcm" hidden></div>
@@ -169,34 +170,34 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:500;min-height:44px;d
 <style>footer{background:var(--deep2);color:#d6e8ec}footer .w{padding-block:30px;display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}footer b{color:#fff;display:block}</style>
 <footer><div class="w"><div><b>أكاديمية الغيلاني للرياضيات</b>إعداد الأستاذ <bdi>Prof Abdi Elghaylani</bdi></div><div>عندك سؤال؟ واتساب <a href="https://wa.me/22227144303" dir="ltr">27144303</a><br><a href="https://www.youtube.com/@%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9_%D8%A7%D9%84%D8%BA%D9%8A%D9%84%D8%A7%D9%86%D9%8A_%D9%84%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A7%D8%AA?sub_confirmation=1" target="_blank" rel="noopener">قناتنا على YouTube</a><br><a data-part href="#">شارك الموقع مع زميلك</a></div></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script src="connexion.js?v=43"></script>
-<script src="complexes-cours.js?v=43"></script>
-<script src="complexes-bac.js?v=43"></script>
-<script src="complexes-type.js?v=43"></script>
-<script src="sujets-bac-d.js?v=43"></script>
-<script src="app.js?v=43"></script>
-<script src="trigo-3as.js?v=43"></script>
-<script src="videos.js?v=43"></script>
-<script src="suites-7d.js?v=43"></script>
-<script src="fonctions-7d.js?v=43"></script>
-<script src="chapitres-3as.js?v=43"></script>
-<script src="chapitres-4as.js?v=43"></script>
-<script src="outils.js?v=43"></script>
-<script src="chapitres-5.js?v=43"></script>
-<script src="suites-6.js?v=43"></script>
-<script src="cours-7d.js?v=43"></script>
-<script src="chapitres-6.js?v=43"></script>
-<script src="lecons.js?v=43"></script>
-<script src="chapitre.js?v=43"></script>
-<script src="resultats.js?v=43"></script>
-<script src="epreuve.js?v=43"></script>
-<script src="bac.js?v=43"></script>
-<script src="bepc.js?v=43"></script>
-<script src="polices.js?v=43"></script>
-<script src="route6.js?v=43"></script><script src="olymp.js?v=43"></script>
-<script src="niveau.js?v=43"></script>
-<script src="lecteur.js?v=43"></script>
-<script src="academie.js?v=43"></script>
-<script src="langue.js?v=43"></script>
-<script src="compteur.js?v=43"></script>
+<script src="connexion.js?v=44"></script>
+<script src="complexes-cours.js?v=44"></script>
+<script src="complexes-bac.js?v=44"></script>
+<script src="complexes-type.js?v=44"></script>
+<script src="sujets-bac-d.js?v=44"></script>
+<script src="app.js?v=44"></script>
+<script src="trigo-3as.js?v=44"></script>
+<script src="videos.js?v=44"></script>
+<script src="suites-7d.js?v=44"></script>
+<script src="fonctions-7d.js?v=44"></script>
+<script src="chapitres-3as.js?v=44"></script>
+<script src="chapitres-4as.js?v=44"></script>
+<script src="outils.js?v=44"></script>
+<script src="chapitres-5.js?v=44"></script>
+<script src="suites-6.js?v=44"></script>
+<script src="cours-7d.js?v=44"></script>
+<script src="chapitres-6.js?v=44"></script>
+<script src="lecons.js?v=44"></script>
+<script src="chapitre.js?v=44"></script>
+<script src="resultats.js?v=44"></script>
+<script src="epreuve.js?v=44"></script>
+<script src="bac.js?v=44"></script>
+<script src="bepc.js?v=44"></script>
+<script src="polices.js?v=44"></script>
+<script src="route6.js?v=44"></script><script src="olymp.js?v=44"></script>
+<script src="niveau.js?v=44"></script>
+<script src="lecteur.js?v=44"></script>
+<script src="academie.js?v=44"></script>
+<script src="langue.js?v=44"></script>
+<script src="compteur.js?v=44"></script>
 </body></html>

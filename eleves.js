@@ -10,7 +10,8 @@ const RESEAU='تعذر الاتصال. تحقق من الإنترنت ثم حا�
 if(!SB_URL||!window.supabase){app.innerHTML='<p class="msg">فضاء الطلاب قيد الإعداد، وسيفتح قريبا.</p>';return}
 const sb=supabase.createClient(SB_URL,SB_CLE);
 const lire=async q=>{const{data,error}=await q;if(error)throw error;return data};
-const opt=(l,v)=>l.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('');
+const NOMS={BAC:'BAC D',BACC:'BAC C',I1AS:'Informatique 1AS',I2AS:'Informatique 2AS',I3AS:'Informatique 3AS'};
+const opt=(l,v)=>l.map(x=>`<option value="${x}"${x===v?' selected':''}>${NOMS[x]||x}</option>`).join('');
 
 const marque=v=>{try{v?localStorage.setItem('ghaylani-prof','1'):localStorage.removeItem('ghaylani-prof')}catch{}};
 const acces=v=>{try{v?localStorage.setItem('ghaylani-eleve',v):localStorage.removeItem('ghaylani-eleve')}catch{}};
@@ -103,7 +104,7 @@ async function eleve(m){
 }
 
 // ---------- Professeur ----------
-const CC=['BEPC','BAC','LMN','EXC'],GE={o:'Cours, دروس',s:'Séries, سلاسل',d:'Devoirs, فروض',c:'Compositions, امتحانات',l:'Livres, كتب'};
+const CC=['7C','BEPC','BAC','BACC','LMN','EXC','I1AS','I2AS','I3AS'],GE={o:'Cours, دروس',s:'Séries, سلاسل',d:'Devoirs, فروض',c:'Compositions, امتحانات',l:'Livres, كتب'};
 let classe='2AS',onglet='eleves';
 {const m=location.hash.match(/^#pub-(\w+)$/),s=m?.[1].toUpperCase();if(CL.includes(s)||CC.includes(s)){classe=s;onglet='pub'}}
 async function prof(){
@@ -230,7 +231,7 @@ async function signerTout(b,m){
 const slug=s=>s.replace(/\.pdf$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'fichier';
 async function pPub(n){
   const cl=classe,l=await lire(sb.from('fichiers').select('id,genre,titre,chemin').eq('section',cl).order('id',{ascending:false}));
-  n.innerHTML=`<section><h2>إضافة ملف عام إلى ${cl}</h2><p class="aide" style="margin-bottom:16px">يظهر في الموقع لكل الزوار دون تسجيل.</p><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf"><div class="g2"><div><label for="ti">العنوان الذي يظهر</label><input id="ti" dir="auto" maxlength="120"></div><div><label for="ge">النوع</label><select id="ge">${Object.entries(GE).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div></div><button class="btn" id="ev">انشر الملف</button><p class="msg" role="status"></p></section><section><h2>ملفات ${cl} المضافة من هنا (${l.length})</h2><ul class="li">${l.map(f=>`<li data-id="${f.id}"><span class="n"><bdi>${e(f.titre)}</bdi><small>${GE[f.genre]}</small></span><a class="pb" target="_blank" rel="noopener" href="${e(sb.storage.from('cours').getPublicUrl(f.chemin).data.publicUrl)}">افتح</a><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لم تضف ملفات من هنا بعد. الملفات المرفوعة في GitHub تبقى في الموقع ولا تظهر في هذه القائمة.</li>'}</ul></section>`;
+  n.innerHTML=`<section><h2>إضافة ملف عام إلى ${NOMS[cl]||cl}</h2><p class="aide" style="margin-bottom:16px">يظهر في الموقع لكل الزوار دون تسجيل.</p><label for="fi">ملف PDF</label><input id="fi" type="file" accept="application/pdf"><div class="g2"><div><label for="ti">العنوان الذي يظهر</label><input id="ti" dir="auto" maxlength="120"></div><div><label for="ge">النوع</label><select id="ge">${Object.entries(GE).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div></div><button class="btn" id="ev">انشر الملف</button><p class="msg" role="status"></p></section><section><h2>ملفات ${cl} المضافة من هنا (${l.length})</h2><ul class="li">${l.map(f=>`<li data-id="${f.id}"><span class="n"><bdi>${e(f.titre)}</bdi><small>${GE[f.genre]}</small></span><a class="pb" target="_blank" rel="noopener" href="${e(sb.storage.from('cours').getPublicUrl(f.chemin).data.publicUrl)}">افتح</a><button class="pb r" data-a="x">حذف</button></li>`).join('')||'<li class="aide">لم تضف ملفات من هنا بعد. الملفات المرفوعة في GitHub تبقى في الموقع ولا تظهر في هذه القائمة.</li>'}</ul></section>`;
   const m=$('.msg',n),fi=$('#fi',n),ti=$('#ti',n);
   fi.onchange=()=>{const f=fi.files[0];if(f&&!ti.value)ti.value=f.name.replace(/\.pdf$/i,'').replace(/_/g,' ').slice(0,120)};
   $('#ev',n).onclick=async v=>{const f=fi.files[0],titre=ti.value.trim();
