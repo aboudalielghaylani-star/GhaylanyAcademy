@@ -18,11 +18,11 @@ const NB=[
 {k:'5cd',n:'5C-5D',s:'السنة الخامسة ثانوية',p:48,v:5,c:['Calcul dans ℝ','Polynômes','Calcul vectoriel','Géométrie analytique','Équations, inéquations, systèmes','Barycentre','Trigonométrie','Angles orientés','Fonctions','Produit scalaire','Applications','Calcul combinatoire','Statistiques','Transformations du plan (5C)','Arithmétique (5C)','Géométrie dans l\'espace (5C)']},
 {k:'6cd',n:'6C-6D',s:'السنة السادسة ثانوية',p:53,v:5,c:['Polynômes et fractions rationnelles','Équations, inéquations et systèmes','Matrices','Suites numériques','Fonctions, limites et continuité','Dérivation, primitives et étude de fonctions','Dénombrement','Probabilités et échantillonnage','Calcul vectoriel et barycentre','Produit scalaire','Angles orientés et fonctions trigonométriques','Transformations du plan']},
 {k:'7d',n:'7D',s:'قسم الباكلوريا',p:48,v:6,c:['Nombres complexes','Suites numériques','Généralités sur les fonctions','Calcul intégral','Fonction logarithme','Fonction exponentielle','Équations différentielles','Probabilités et échantillonnage'],o:{0:'#complexes'}}];
-for(const c of CHAPS)(NB.find(x=>x.k===c.cahier).o??={})[c.rang]??='#'+c.id;
 // Informatique : k = i + classe ; p présent si le cahier existe
 const TC=[
 {k:'i1as',n:'1AS',l:'Informatique 1AS',s:'السنة الأولى إعدادية'},{k:'i2as',n:'2AS',l:'Informatique 2AS',s:'السنة الثانية إعدادية'},
-{k:'i3as',n:'3AS',l:'Informatique 3AS',s:'السنة الثالثة إعدادية، مع الدفتر',p:47,v:7,c:['Créer une présentation avec PowerPoint','Illustrer et projeter une présentation',"Le bon usage d'Internet",'Algorithmes et variables','Les conditions','Les boucles','Les réseaux informatiques','Le courrier électronique']}];
+{k:'i3as',n:'3AS',l:'Informatique 3AS',s:'دروس تفاعلية ودفتر',p:47,v:7,c:['Créer une présentation avec PowerPoint','Illustrer et projeter une présentation',"Le bon usage d'Internet",'Algorithmes et variables','Les conditions','Les boucles','Les réseaux informatiques','Le courrier électronique']}];
+for(const c of CHAPS)((NB.find(x=>x.k===c.cahier)||TC.find(x=>x.k===c.cahier)).o??={})[c.rang]??='#'+c.id;
 const ca=k=>NB.find(c=>c.k===k)||TC.find(c=>c.k===k&&c.p);
 // Classes : d = cahier
 const CL=[
@@ -147,7 +147,7 @@ $('#v-classe').addEventListener('click',e=>{const b=e.target.closest('[data-ry]'
 // Page d'une classe
 const SRC='<p class="am">المصدر: دليل أستاذ المعلوماتية 3AS الصادر عن المعهد التربوي الوطني. الصياغة والتمارين والاختبارات من إعداد الأكاديمية، وليس إصدارا رسميا للمعهد.</p>';
 function techno(c){
-  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.l}</h1><p>${c.s.split('،')[0]}</p></div>${c.p?`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.k+'.pdf')}">اقرأ الدفتر</a></div>${SRC}<h2 style="margin-top:30px">محتوى الدفتر</h2><ol class="chl">${c.c.map((t,i)=>`<li><b>${i+1}</b><span class="fr">${t}</span></li>`).join('')}</ol><p style="margin-top:14px">وفي آخره ثلاثة فروض وثلاثة اختبارات مقترحة، ومعجم فرنسي عربي.</p>`:'<h2>الدفتر قيد الإعداد</h2><p>سيُضاف دفتر هذا القسم هنا.</p>'}<h2 style="margin:34px 0 14px">ملفات القسم</h2><div id="rayons">${rayons(c.k)}</div>${ajout(c.k)}</div>`;
+  $('#v-classe').innerHTML=`<div class="top"><div class="w tc"><div><h1 dir="ltr">${c.l}</h1><p>${c.k==='i3as'?'السنة الثالثة إعدادية':c.s}</p></div>${c.p?`<a href="#d-${c.k}"><img src="${c.k}-c.webp" alt="غلاف الدفتر" width="360" height="509"></a>`:''}</div></div><div class="w sec">${c.p?`<div class="acts">${cah(c,'btn','تنزيل الدفتر PDF')}<a class="btn b2" href="${lis(DOS+'cahier-'+c.k+'.pdf')}">اقرأ الدفتر</a></div>${SRC}<h2 style="margin-top:30px">الدروس التفاعلية</h2><p>درس، ثم أسئلة مصححة، ثم تمارين بحلولها. وفي فصول الخوارزميات محرر ينفذ ما تكتبه.</p><ol class="chl">${c.c.map((t,i)=>`<li class="on"><a href="${c.o[i]}"><b>${i+1}</b><span class="fr">${t}</span><i>ابدأ</i></a></li>`).join('')}</ol><p style="margin-top:14px">وفي آخر الدفتر ثلاثة فروض وثلاثة اختبارات مقترحة، ومعجم فرنسي عربي.</p>`:'<h2>الدفتر قيد الإعداد</h2><p>سيُضاف دفتر هذا القسم هنا.</p>'}<h2 style="margin:34px 0 14px">ملفات القسم</h2><div id="rayons">${rayons(c.k)}</div>${ajout(c.k)}</div>`;
 }
 function classe(k){
   const c=by(k);if(c.l)return techno(c);
