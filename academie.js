@@ -116,7 +116,8 @@ function film(id){
 }
 
 // Concours : sujets en PDF
-const AN=Array.from({length:10},(_,i)=>2026-i);
+const AN=Array.from({length:10},(_,i)=>2026-i),AV=[2016,2015,2014,2013,2012,2011,2010,2009,2008,2006,2005,2004,2003,2002,2000,1999,1996,1994,1990,1989,1988];
+const lb=y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`;
 const boite=(t,p,h,b)=>`<div class="bq"><h2>${t}</h2><p>${p}</p><div class="acts"><a class="btn" href="${h}">${b}</a></div></div>`;
 const B3=boite('ابريفه 3AS على قدر ما درست','سبعة مواضيع على برنامج 3AS، بالعداد والحل. اختر الدروس التي أنهيتها واعرف نقطتك من 20.','#bepc3','ابدأ بالموضوع 1'),B4=boite('ابريفه على قدر ما درست','لم تنه البرنامج بعد؟ اختر الدروس التي أنهيتها، وحل بالعداد، واعرف نقطتك من 20.','#bepc4','ابدأ بابريفه 2026');
 const MES='<div class="bq"><h2>باك على قدر ما درست</h2><p>أنهيت الأعداد المركبة والمتتاليات فقط؟ يكفي. اختبر نفسك بالعداد، واعرف نقطتك من 20.</p><div class="acts"><a class="btn" href="#bac">ابدأ بباك 2026</a></div></div>';
@@ -127,7 +128,7 @@ const concours=k=>{$$('[data-c]').forEach(a=>a.dataset.c===k?a.setAttribute('ari
   if(k==='oly'){$('#conc').innerHTML=boite('تدريب الأولمبياد','12 مسألة جديدة من الأكاديمية، مع تلميحين قبل كل حل.','#olymp','ابدأ التدريب')+`<div style="margin-top:16px">${boite('مواضيع الأولمبياد كاملة','تسعة مواضيع رسمية بالعداد، وبحلول الأكاديمية. اعرف نقطتك من 100.','#olymps','اختر الموضوع')}</div>`+`<h2>${CONC[k]}</h2><p>المواضيع الوطنية الرسمية. تفتح من موقع MauriMath.</p><ul class="pd">${OLYMP.sujets()}</ul>`;return}
   if(k==='bepc3'){$('#conc').innerHTML=B3+`<h2>${CONC[k]}</h2><p>اختر الموضوع، أو نزل الملف واطبعه.</p><ul class="pd">${[1,2,3,4,5,6,7].map(n=>{const f=`${DOS}sujet-3as-${n}.pdf`;return`<li><b>الموضوع ${n}</b>${lire(f)}<a class="btn" href="${f}" download="BEPC 3AS Sujet propose ${n} Maths.pdf">تنزيل PDF</a></li>`}).join('')}</ul><div style="margin-top:38px">${boite('تريد مواضيع أكثر؟','ابريفه الرسمية من 2017 إلى 2026 متاحة لك أيضا، بالطريقة نفسها.','#concours-bepc','افتح ابريفه الرسمية')}</div>`;return}
   const bac=()=>[...new Set([...BD].map(x=>x.slice(0,4)))].sort().reverse().map(y=>`<li><b>${y}</b><div>${['','-c'].filter(s=>BD.has(y+s)).map(s=>{const f=`${DOS}bac-d-${y+s}.pdf`;return `<p><span>${s?'التكميلية':'العادية'}</span>${!s&&y>2016?`<a class="l" href="#sujets-${y}">اقرأ</a>`:lire(f)}<a class="btn" href="${f}" download="Bac D ${y}${s?' complementaire':''} Maths.pdf">تنزيل PDF</a></p>`}).join('')}</div></li>`).join('');
-  $('#conc').innerHTML=`${k==='bac'?MES:B4}<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(y=>`<li><b>${y}</b>${lire(`${DOS}bepc-${y}.pdf`)}<a class="btn" href="${DOS}bepc-${y}.pdf" download="BEPC ${y} Maths.pdf">تنزيل PDF</a></li>`).join('')}</ul>${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}${ajout(k)}`};
+  $('#conc').innerHTML=`${k==='bac'?MES:B4}<h2>${CONC[k]}</h2><p>${k==='bac'?'الدورة العادية والدورة التكميلية. اختر السنة.':'اختر السنة.'}</p><ul class="pd${k==='bac'?' bd':''}">${k==='bac'?bac():AN.map(lb).join('')}</ul>${k==='bac'?'':`<h2 style="margin-top:38px">من 1988 إلى 2016</h2><p>صور من الأوراق الأصلية، جمعها الأستاذ <bdi>Saleck Ahmed</bdi>. بعضها قديم وأقل وضوحا.</p><ul class="pd">${AV.map(lb).join('')}</ul>`}${par(k).length?`<h2 style="margin-top:38px">ملفات أخرى</h2>${liste(par(k))}`:''}${ajout(k)}`};
 
 // Trois rayons d'une classe
 let ray={};
